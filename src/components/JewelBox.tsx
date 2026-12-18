@@ -6,10 +6,11 @@ import { Sketch } from "./Sketch";
 import styles from "./JewelBox.module.css";
 
 /** Picture of a piece: its photograph when one exists, otherwise the atelier sketch. */
-function PieceImage({ piece, draw, uid, label }: { piece: Piece; draw?: boolean; uid: string; label?: string }) {
+function PieceImage({ piece, draw, uid, label, well }: { piece: Piece; draw?: boolean; uid: string; label?: string; well?: boolean }) {
   if (piece.photo) {
+    const src = well ? piece.photo.replace(".webp", "-well.webp") : piece.photo;
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={piece.photo} alt={label ?? ""} className={styles.photo} width={1024} height={1024} />;
+    return <img src={src} alt={label ?? ""} className={well ? styles.wellPhoto : styles.photo} width={well ? 520 : 1024} height={well ? 476 : 1024} loading={well ? "eager" : undefined} />;
   }
   return <Sketch id={piece.id} draw={draw} uid={uid} label={label} />;
 }
@@ -91,7 +92,7 @@ export function JewelBox() {
                 <li key={p.id} style={{ ["--i" as string]: i }}>
                   <button type="button" className={styles.well} onClick={() => show(i)} aria-haspopup="dialog" aria-label={`${p.name}, ${p.kind.toLowerCase()}`}>
                     <span className={styles.piece}>
-                      <PieceImage piece={p} uid={`w-${p.id}`} />
+                      <PieceImage piece={p} uid={`w-${p.id}`} well />
                     </span>
                     <span className={styles.plate}>
                       <span className={styles.plateName}>{p.short}</span>

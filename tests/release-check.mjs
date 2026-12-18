@@ -75,7 +75,13 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   check("pane shows stones, metal and bench hours", (await pane.locator("dt").allInnerTexts()).join("|") === "Stones|Metal|At the bench|Made yours");
   check("price is on request", await pane.getByText("Price on request").isVisible());
   check("picture is labelled honestly", await pane.getByText(/Atelier sketch|AI design picture/).isVisible());
-  check("the sketch has a text description", ((await pane.locator("svg[role='img']").getAttribute("aria-label")) || "").length > 20);
+  const described = await pane.evaluate((d) => {
+    const art = d.querySelector("img[alt], svg[role='img']");
+    return (art?.getAttribute("alt") || art?.getAttribute("aria-label") || "").length;
+  });
+  check("the picture has a text description", described > 20, String(described));
+  const pics = await page.evaluate(() => [...document.querySelectorAll("img")].filter((i) => i.src.includes("/pieces/")).map((i) => i.complete && i.naturalWidth > 0));
+  check("piece pictures load", pics.length > 0 && pics.every(Boolean), JSON.stringify(pics));
   await page.getByRole("button", { name: "Next piece" }).click();
   check("next piece steps through the box", await pane.getByRole("heading", { name: "Chandbali of Two Moons" }).isVisible());
   await page.getByRole("button", { name: "Previous piece" }).click();

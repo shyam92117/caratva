@@ -143,6 +143,7 @@
 .piece {
   position: absolute;
   inset: 6% 12% 28%;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   transform: translateZ(2px);
@@ -169,7 +170,17 @@
 .well:hover,
 .well:focus-visible { box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(239, 220, 178, 0.8), 0 0 30px rgba(214, 185, 127, 0.18); }
 
-.photo { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.photo { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); }
+
+/* In a compartment the photograph becomes the velvet well itself */
+.wellPhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
 
 .plate {
   position: absolute;
@@ -302,3 +313,7 @@
 @media (prefers-reduced-motion: reduce) {
   .stage[data-focus="true"] { transform: none; }
 }
+
+.well:has(.wellPhoto) .piece { inset: 0; overflow: hidden; filter: none; }
+.well:has(.wellPhoto):hover .piece,
+.well:has(.wellPhoto):focus-visible .piece { transform: translateZ(30px) scale(1.04); filter: drop-shadow(0 24px 22px rgba(0, 0, 0, 0.6)) brightness(1.08); }

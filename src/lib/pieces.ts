@@ -26,6 +26,7 @@ export type Piece = {
 export const pieces: Piece[] = [
   {
     id: "haar",
+    photo: "/pieces/haar.webp",
     short: "The Collar",
     name: "The Sovereign's Collar",
     deva: "शाही हार",
@@ -40,6 +41,7 @@ export const pieces: Piece[] = [
   },
   {
     id: "neelam",
+    photo: "/pieces/neelam.webp",
     short: "Neelam",
     name: "Neelam Rajkumari",
     deva: "नीलम राजकुमारी",
@@ -54,6 +56,7 @@ export const pieces: Piece[] = [
   },
   {
     id: "chandbali",
+    photo: "/pieces/chandbali.webp",
     short: "Two Moons",
     name: "Chandbali of Two Moons",
     deva: "दो चाँद",
@@ -68,6 +71,7 @@ export const pieces: Piece[] = [
   },
   {
     id: "jaali",
+    photo: "/pieces/jaali.webp",
     short: "Jaali Cuff",
     name: "The Jaali Cuff",
     deva: "जाली",
@@ -82,6 +86,7 @@ export const pieces: Piece[] = [
   },
   {
     id: "navaratna",
+    photo: "/pieces/navaratna.webp",
     short: "Navaratna",
     name: "The Navaratna Medallion",
     deva: "नवरत्न",
@@ -96,6 +101,7 @@ export const pieces: Piece[] = [
   },
   {
     id: "signet",
+    photo: "/pieces/signet.webp",
     short: "The Signet",
     name: "The Heir's Signet",
     deva: "वंश मुद्रा",
