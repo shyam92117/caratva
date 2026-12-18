@@ -1,0 +1,10 @@
+{
+  "name": "Caratva",
+  "short_name": "Caratva",
+  "description": "Certified diamonds and natural gems, each with its proof.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0a09",
+  "theme_color": "#0b0a09",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

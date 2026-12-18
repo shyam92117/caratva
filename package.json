@@ -1,0 +1,36 @@
+{
+  "name": "caratva",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "eslint .",
+    "serve": "serve out -l 3000",
+    "test:release": "node tests/release-check.mjs"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "latest",
+    "@fontsource/instrument-sans": "latest",
+    "@fontsource/tiro-devanagari-hindi": "latest",
+    "firebase": "latest",
+    "next": "15.5.29",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.29",
+    "playwright": "latest",
+    "serve": "latest",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "postcss": "latest",
+    "@grpc/grpc-js": "latest"
+  }
+}

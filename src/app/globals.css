@@ -1,0 +1,169 @@
+/* "Light in the dark": a private viewing room, not a showroom. */
+:root {
+  --ink: #0b0a09;
+  --tray: #15130f;
+  --tray-2: #1d1a15;
+  --ivory: #efe7d6;
+  --smoke: #a39b8a;
+  --line: rgba(239, 231, 214, 0.12);
+  --line-strong: rgba(239, 231, 214, 0.26);
+  --gold: #b6965a;
+  --gold-light: #dcc28c;
+
+  /* House colours (blueprint, design system table) */
+  --natural-bg: #0b0a09;
+  --natural-accent: #b6965a;
+  --lab-bg: #1c1d20;
+  --lab-accent: #c3c9d2;
+  --gem-bg: #17183b;
+  --gem-accent: #e39a35;
+  --rare-bg: #0b0a09;
+  --rare-accent: #4aa37d;
+  --heritage-bg: #f1e8d6;
+  --heritage-accent: #b1302a;
+  --vault-bg: #000;
+  --vault-accent: #b6965a;
+  --imitation-bg: #f4e0d9;
+  --imitation-accent: #b9776a;
+
+  --bg: var(--ink);
+  --accent: var(--gold);
+
+  --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --deva: "Tiro Devanagari Hindi", serif;
+
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.2rem;
+  --step-2: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --step-3: clamp(2rem, 1.4rem + 2.6vw, 3.2rem);
+  --step-4: clamp(2.6rem, 1.6rem + 4.4vw, 5rem);
+  --step-5: clamp(3.2rem, 1.8rem + 6.6vw, 7.2rem);
+
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --measure: 38rem;
+  --ease: cubic-bezier(0.22, 0.61, 0.24, 1);
+}
+
+[data-house="laboratory-grown"] { --bg: var(--lab-bg); --accent: var(--lab-accent); }
+[data-house="gem"] { --bg: var(--gem-bg); --accent: var(--gem-accent); }
+[data-house="natural"] { --bg: var(--natural-bg); --accent: var(--natural-accent); }
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--ink);
+  color: var(--ivory);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p { margin: 0 0 1em; text-wrap: pretty; }
+
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+
+img { max-width: 100%; display: block; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.deva { font-family: var(--deva); font-weight: 400; }
+
+.num { font-variant-numeric: tabular-nums; }
+
+.wrap {
+  padding-inline: var(--gutter);
+  max-width: 1360px;
+  margin-inline: auto;
+}
+
+.section { padding-block: clamp(4.5rem, 11vw, 9rem); }
+
+.title { font-size: var(--step-4); margin-bottom: 1rem; }
+
+.lede {
+  color: var(--smoke);
+  font-size: var(--step-1);
+  line-height: 1.5;
+  max-width: var(--measure);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  background: var(--gold);
+  color: #14110b;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.button:hover { background: var(--gold-light); border-color: var(--gold-light); }
+
+.button.quiet {
+  background: transparent;
+  color: var(--ivory);
+  border-color: var(--line-strong);
+}
+
+.button.quiet:hover { border-color: var(--gold); color: var(--gold-light); }
+
+.button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem; top: -4rem;
+  z-index: 100;
+  background: var(--gold);
+  color: #14110b;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+}
+.skip:focus { top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

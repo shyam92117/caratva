@@ -1,0 +1,53 @@
+.section {
+  padding-block: clamp(4.5rem, 11vw, 9rem);
+  background: var(--tray);
+  border-block: 1px solid var(--line);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.cushion {
+  aspect-ratio: 1;
+  max-width: 460px;
+  width: 100%;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 232, 190, 0.12), transparent 56%), radial-gradient(circle, #201c16 0 60%, transparent 61%);
+}
+
+.cushion img {
+  width: 68%;
+  height: auto;
+  filter: drop-shadow(0 30px 26px rgba(0, 0, 0, 0.6));
+  animation: turn 9s ease-in-out infinite;
+}
+
+@keyframes turn {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-10px); }
+}
+
+.kind { font-family: var(--display); font-size: var(--step-2); color: var(--gold-light); margin-bottom: 0.4rem; }
+
+.story { color: var(--smoke); font-size: var(--step-1); max-width: 32rem; }
+
+.facts { font-size: var(--step--1); color: var(--smoke); border-left: 2px solid var(--gold); padding-left: 0.8rem; }
+
+.price { font-size: var(--step-2); margin: 1.2rem 0; }
+.price span { font-size: var(--step--1); color: var(--smoke); }
+
+.actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+.next { margin-top: 1.4rem; font-size: var(--step--1); color: var(--smoke); }
+
+@media (max-width: 860px) {
+  .grid { grid-template-columns: 1fr; }
+  .cushion { max-width: 300px; }
+}

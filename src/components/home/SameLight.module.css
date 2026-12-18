@@ -1,0 +1,50 @@
+.stage {
+  --lx: 30%;
+  --ly: 20%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding: clamp(1rem, 4vw, 3rem);
+  border-radius: 20px;
+  background: radial-gradient(circle at var(--lx) var(--ly), rgba(255, 238, 205, 0.16), transparent 40%), var(--tray);
+  touch-action: pan-y;
+}
+
+.stage figure { margin: 0; display: grid; justify-items: center; gap: 1rem; }
+
+.stage img {
+  width: min(80%, 300px);
+  height: auto;
+  filter: drop-shadow(0 26px 22px rgba(0, 0, 0, 0.6));
+}
+
+.stage figcaption { font-family: var(--display); font-size: var(--step-2); }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 2rem;
+  font-size: var(--step--1);
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.9rem 1rem 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.table thead th { color: var(--gold-light); font-family: var(--display); font-size: var(--step-1); }
+.table tbody th { color: var(--smoke); width: 24%; }
+
+@media (max-width: 700px) {
+  .table thead { display: none; }
+  .table tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); padding: 0.6rem 0; }
+  .table th, .table td { border: 0; padding: 0.2rem 0.6rem 0.2rem 0; }
+  .table tbody th { grid-column: 1 / -1; width: auto; }
+  .table td:nth-of-type(1)::before { content: "Natural: "; color: var(--smoke); }
+  .table td:nth-of-type(2)::before { content: "Laboratory-grown: "; color: var(--smoke); }
+}
