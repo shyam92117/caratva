@@ -80,7 +80,9 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
     return (art?.getAttribute("alt") || art?.getAttribute("aria-label") || "").length;
   });
   check("the picture has a text description", described > 20, String(described));
-  const pics = await page.evaluate(() => [...document.querySelectorAll("img")].filter((i) => i.src.includes("/pieces/")).map((i) => i.complete && i.naturalWidth > 0));
+  const pics = await page.evaluate(() =>
+    Promise.all([...document.querySelectorAll("img")].filter((i) => i.src.includes("/pieces/")).map((i) => i.decode().then(() => i.naturalWidth > 0, () => false))),
+  );
   check("piece pictures load", pics.length > 0 && pics.every(Boolean), JSON.stringify(pics));
   await page.getByRole("button", { name: "Next piece" }).click();
   check("next piece steps through the box", await pane.getByRole("heading", { name: "Chandbali of Two Moons" }).isVisible());
