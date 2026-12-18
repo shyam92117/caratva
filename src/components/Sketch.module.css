@@ -1,0 +1,54 @@
+.sketch {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.line,
+.lineThin,
+.facet {
+  fill: none;
+  stroke: var(--gold);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.line { stroke-width: 1.2; }
+.lineThin { stroke-width: 0.8; opacity: 0.7; }
+.facet { stroke: rgba(255, 255, 255, 0.55); stroke-width: 0.6; }
+
+.gem { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)); }
+.metal { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4)); }
+.pave { opacity: 0.9; }
+.glint { mix-blend-mode: screen; }
+
+/* Drawn on: line work traces itself, then the colour of the stones and metal floods in */
+.sketch[data-draw="true"] .line,
+.sketch[data-draw="true"] .lineThin {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  animation: draw 2.4s var(--ease) forwards;
+}
+
+.sketch[data-draw="true"] .gem,
+.sketch[data-draw="true"] .metal,
+.sketch[data-draw="true"] .pave,
+.sketch[data-draw="true"] .facet,
+.sketch[data-draw="true"] .glint {
+  opacity: 0;
+  animation: flood 1.2s var(--ease) 0.9s forwards;
+}
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes flood { to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sketch[data-draw="true"] .line,
+  .sketch[data-draw="true"] .lineThin { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+  .sketch[data-draw="true"] .gem,
+  .sketch[data-draw="true"] .metal,
+  .sketch[data-draw="true"] .pave,
+  .sketch[data-draw="true"] .facet,
+  .sketch[data-draw="true"] .glint { opacity: 1; animation: none; }
+}

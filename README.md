@@ -1,18 +1,17 @@
 # Caratva
 
 Certified natural diamonds, laboratory-grown diamonds and natural astrology gems, sold direct in India.
-Built from the "Caratva Website Blueprint — Features and Design".
+A house that finds, mines and makes one-of-one pieces in natural diamonds and gems.
 
 Live preview: https://caratva.web.app (sample stones and prices).
 
-## What's here (launch phase, first slice)
+## What's here
 
-- Home: the ten blueprint blocks, from "the stone under your light" to "talk to a gemologist".
-- Stone finder (`/stones`): natural, laboratory-grown and astrology gems kept apart; visual filters, sweet spot, compare up to four.
-- Stone page (`/stones/[slug]`): light switch, 10× loupe, tappable grades, story, price broken up, size next to a ₹1 coin, 48-hour hold, concierge, promises, report.
-- Concierge on every page: WhatsApp, video call or home visit, with the stone attached.
+High jewellery, made to order. One page, built as a spatial interface:
 
-Next: ring builder, graha journey, checkout, learning centre, admin.
+- **The box:** a lacquered jewellery box that opens by itself, six velvet compartments that rise as you near them, and a glass pane that each piece floats forward into while the room recedes. The box leans toward the pointer.
+- **Six design concepts** in `src/lib/pieces.ts`, drawn as gold-line atelier sketches (`src/components/Sketch.tsx`). Add a `photo` path to any piece and the picture replaces the sketch everywhere.
+- **We find, we mine, we create**, the five sittings from sketch to heirloom, and a private commission form that saves to Firestore `requests`.
 
 ## Run it
 

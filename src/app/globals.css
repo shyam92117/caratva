@@ -1,33 +1,24 @@
-/* "Light in the dark": a private viewing room, not a showroom. */
+/* Caratva: a private atelier seen through glass. Deep night, warm light, champagne gold. */
 :root {
-  --ink: #0b0a09;
-  --tray: #15130f;
-  --tray-2: #1d1a15;
-  --ivory: #efe7d6;
-  --smoke: #a39b8a;
-  --line: rgba(239, 231, 214, 0.12);
-  --line-strong: rgba(239, 231, 214, 0.26);
-  --gold: #b6965a;
-  --gold-light: #dcc28c;
+  --night: #07060a;
+  --night-2: #0e0c12;
+  --oxblood: #2b0d16;
+  --ivory: #f3ece0;
+  --mist: #b9b0a3;
+  --dim: #8a8276;
+  --gold: #d6b97f;
+  --gold-deep: #a98a4f;
+  --gold-light: #efdcb2;
 
-  /* House colours (blueprint, design system table) */
-  --natural-bg: #0b0a09;
-  --natural-accent: #b6965a;
-  --lab-bg: #1c1d20;
-  --lab-accent: #c3c9d2;
-  --gem-bg: #17183b;
-  --gem-accent: #e39a35;
-  --rare-bg: #0b0a09;
-  --rare-accent: #4aa37d;
-  --heritage-bg: #f1e8d6;
-  --heritage-accent: #b1302a;
-  --vault-bg: #000;
-  --vault-accent: #b6965a;
-  --imitation-bg: #f4e0d9;
-  --imitation-accent: #b9776a;
-
-  --bg: var(--ink);
-  --accent: var(--gold);
+  /* Glass: frosted panes that float in front of the scene */
+  --glass: rgba(255, 248, 236, 0.06);
+  --glass-strong: rgba(255, 248, 236, 0.1);
+  --glass-line: rgba(255, 248, 236, 0.16);
+  --glass-lit: rgba(255, 248, 236, 0.32);
+  --blur: blur(28px) saturate(150%);
+  --depth-1: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --depth-2: 0 30px 80px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --radius: 30px;
 
   --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --sans: "Instrument Sans", system-ui, sans-serif;
@@ -36,27 +27,24 @@
   --step--1: 0.875rem;
   --step-0: 1rem;
   --step-1: 1.2rem;
-  --step-2: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
-  --step-3: clamp(2rem, 1.4rem + 2.6vw, 3.2rem);
-  --step-4: clamp(2.6rem, 1.6rem + 4.4vw, 5rem);
-  --step-5: clamp(3.2rem, 1.8rem + 6.6vw, 7.2rem);
+  --step-2: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem);
+  --step-3: clamp(2rem, 1.3rem + 2.8vw, 3.4rem);
+  --step-4: clamp(2.6rem, 1.4rem + 4.8vw, 5.4rem);
+  --step-5: clamp(3.2rem, 1.6rem + 7vw, 8rem);
 
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
-  --measure: 38rem;
+  --measure: 36rem;
   --ease: cubic-bezier(0.22, 0.61, 0.24, 1);
+  --spring: cubic-bezier(0.2, 0.9, 0.25, 1.15);
 }
-
-[data-house="laboratory-grown"] { --bg: var(--lab-bg); --accent: var(--lab-accent); }
-[data-house="gem"] { --bg: var(--gem-bg); --accent: var(--gem-accent); }
-[data-house="natural"] { --bg: var(--natural-bg); --accent: var(--natural-accent); }
 
 * { box-sizing: border-box; }
 
 html {
-  background: var(--ink);
+  background: var(--night);
   color: var(--ivory);
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 6rem;
 }
 
 body {
@@ -65,12 +53,20 @@ body {
   font-size: var(--step-0);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  /* A room lit from one side, so the glass has something to catch */
+  background:
+    radial-gradient(60% 50% at 18% 8%, rgba(214, 185, 127, 0.1), transparent 60%),
+    radial-gradient(50% 50% at 90% 30%, rgba(120, 40, 70, 0.16), transparent 65%),
+    radial-gradient(60% 60% at 50% 110%, rgba(43, 13, 22, 0.7), transparent 70%),
+    var(--night);
+  background-attachment: fixed;
+  min-height: 100vh;
 }
 
 h1, h2, h3 {
   font-family: var(--display);
   font-weight: 500;
-  line-height: 1.04;
+  line-height: 1.02;
   letter-spacing: -0.01em;
   margin: 0;
   text-wrap: balance;
@@ -80,14 +76,14 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 
-img { max-width: 100%; display: block; }
+img, svg { max-width: 100%; display: block; }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 
 :focus-visible {
   outline: 2px solid var(--gold-light);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
 .deva { font-family: var(--deva); font-weight: 400; }
@@ -100,15 +96,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
   margin-inline: auto;
 }
 
-.section { padding-block: clamp(4.5rem, 11vw, 9rem); }
+.section { padding-block: clamp(5rem, 12vw, 10rem); }
 
-.title { font-size: var(--step-4); margin-bottom: 1rem; }
+.title { font-size: var(--step-4); margin-bottom: 1.2rem; }
 
 .lede {
-  color: var(--smoke);
+  color: var(--mist);
   font-size: var(--step-1);
-  line-height: 1.5;
+  line-height: 1.55;
   max-width: var(--measure);
+}
+
+/* A frosted pane floating in front of the room */
+.glass {
+  background: linear-gradient(160deg, rgba(255, 248, 236, 0.1), rgba(255, 248, 236, 0.03) 55%);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius);
+  box-shadow: var(--depth-2), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .button {
@@ -116,29 +122,33 @@ button, input, select, textarea { font: inherit; color: inherit; }
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 48px;
-  padding: 0 1.4rem;
+  min-height: 50px;
+  padding: 0 1.6rem;
   border-radius: 999px;
-  border: 1px solid var(--gold);
-  background: var(--gold);
-  color: #14110b;
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, #ecd6a6, #c9a86a);
+  color: #1a140a;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
+  box-shadow: 0 10px 30px rgba(214, 185, 127, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: transform 0.3s var(--spring), box-shadow 0.3s var(--ease);
 }
 
-.button:hover { background: var(--gold-light); border-color: var(--gold-light); }
+.button:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 16px 40px rgba(214, 185, 127, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
 
-.button.quiet {
-  background: transparent;
+.button.glassy {
+  background: var(--glass-strong);
   color: var(--ivory);
-  border-color: var(--line-strong);
+  border-color: var(--glass-line);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  box-shadow: var(--depth-1), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.button.quiet:hover { border-color: var(--gold); color: var(--gold-light); }
+.button.glassy:hover { border-color: var(--glass-lit); }
 
-.button:disabled { opacity: 0.5; cursor: not-allowed; }
+.button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
 .visually-hidden {
   position: absolute !important;
@@ -151,11 +161,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .skip {
   position: absolute;
   left: 1rem; top: -4rem;
-  z-index: 100;
+  z-index: 200;
   background: var(--gold);
   color: #14110b;
   padding: 0.6rem 1rem;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 .skip:focus { top: 1rem; }
 

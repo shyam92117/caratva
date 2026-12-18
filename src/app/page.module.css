@@ -1,44 +1,95 @@
 .hero {
-  min-height: calc(100svh - 64px);
+  min-height: calc(100svh - 72px);
   display: grid;
   align-items: center;
-  padding-block: clamp(2rem, 5vw, 4rem);
-  background: radial-gradient(70% 60% at 70% 45%, rgba(182, 150, 90, 0.07), transparent 70%);
+  padding-block: clamp(1rem, 4vw, 3rem) clamp(4rem, 8vw, 6rem);
 }
 
 .heroGrid {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1.05fr;
-  gap: clamp(1rem, 4vw, 4rem);
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: clamp(1rem, 3vw, 3rem);
   align-items: center;
 }
 
+.heroDeva { color: var(--gold); font-size: 1.25rem; margin-bottom: 0.4rem; }
+
 .heroTitle {
-  font-size: var(--step-5);
+  font-size: clamp(3rem, 1.4rem + 5.2vw, 6.6rem);
   font-style: italic;
-  font-weight: 500;
+  line-height: 0.98;
   letter-spacing: -0.02em;
-  color: var(--ivory);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.4rem;
+  background: linear-gradient(100deg, #f7eedd 20%, #e2c88f 55%, #f7eedd 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.heroLede {
-  color: var(--smoke);
-  font-size: var(--step-1);
-  line-height: 1.55;
-  max-width: 32rem;
+.heroLede { color: var(--mist); font-size: var(--step-1); line-height: 1.55; max-width: 28rem; }
+
+.heroHint { color: var(--dim); font-size: var(--step--1); }
+
+.craft {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.1rem;
+  margin-top: 3rem;
 }
 
-.heroActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 2rem;
+.craftCard {
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+  transition: transform 0.6s var(--spring), border-color 0.4s;
 }
 
-@media (max-width: 860px) {
+.craftCard:hover { transform: translateY(-8px) scale(1.01); border-color: var(--glass-lit); }
+
+.craftCard h3 { font-size: var(--step-3); font-style: italic; margin-bottom: 0.8rem; }
+.craftCard p:last-child { color: var(--mist); margin: 0; }
+.craftDeva { color: var(--gold); margin-bottom: 0.2rem; }
+
+.atelier {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+
+.promises { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 0.7rem; color: var(--mist); }
+.promises li { display: flex; gap: 0.8rem; align-items: baseline; }
+.promises li::before { content: ""; flex: none; width: 7px; height: 7px; border: 1px solid var(--gold); transform: rotate(45deg); }
+
+.sittings { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+
+.sittings li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.2rem;
+  align-items: start;
+  padding: 1.2rem 1.4rem;
+  border-radius: 22px;
+}
+
+.sittings h3 { font-size: var(--step-2); margin-bottom: 0.2rem; }
+.sittings p { color: var(--mist); margin: 0; font-size: var(--step--1); }
+
+.sittingNum {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  color: var(--gold-light);
+  font-family: var(--display);
+  font-size: 1.2rem;
+}
+
+.commission { margin-top: 2.5rem; }
+
+@media (max-width: 960px) {
   .heroGrid { grid-template-columns: 1fr; }
-  .heroText { order: 2; }
-  .hero { min-height: 0; padding-top: 0.5rem; }
+  .hero { min-height: 0; }
+  .craft, .atelier { grid-template-columns: 1fr; }
 }
