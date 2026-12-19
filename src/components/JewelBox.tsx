@@ -10,59 +10,119 @@ function PieceImage({ piece, draw, uid, label, well }: { piece: Piece; draw?: bo
   if (piece.photo) {
     const src = well ? piece.photo.replace(".webp", "-well.webp") : piece.photo;
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={label ?? ""} className={well ? styles.wellPhoto : styles.photo} width={well ? 520 : 1024} height={well ? 476 : 1024} loading={well ? "eager" : undefined} />;
+    return <img src={src} alt={label ?? ""} className={well ? styles.wellPhoto : styles.photo} width={well ? 520 : 1024} height={well ? 476 : 1024} draggable={false} />;
   }
   return <Sketch id={piece.id} draw={draw} uid={uid} label={label} />;
 }
 
+type Phase = "turning" | "settling" | "open";
+
 /**
- * One jewellery box, six compartments. The lid opens, each compartment rises as
- * you near it, and a chosen piece floats forward into a glass pane.
+ * An antique carved casket in real 3D. It revolves slowly, settles facing you,
+ * and lifts its lid on a hinge to show six velvet compartments. While closed it
+ * can be turned by dragging. A chosen piece floats forward into a glass pane.
  */
 export function JewelBox() {
   const stage = useRef<HTMLDivElement>(null);
+  const casket = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
+  const [phase, setPhase] = useState<Phase>("turning");
+  const phaseRef = useRef<Phase>("turning");
   const [chosen, setChosen] = useState<number | null>(null);
 
-  // The lid lifts by itself a moment after the page settles.
-  useEffect(() => {
-    const t = setTimeout(() => setOpen(true), 700);
-    return () => clearTimeout(t);
+  const open = useCallback(() => {
+    if (phaseRef.current === "turning") {
+      phaseRef.current = "settling";
+      setPhase("settling");
+    }
+  }, []);
+  const close = useCallback(() => {
+    phaseRef.current = "turning";
+    setPhase("turning");
   }, []);
 
-  // The box leans gently toward the pointer, as if held in the hands.
   useEffect(() => {
-    const el = stage.current!;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = casket.current!;
+    const s = stage.current!;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let spin = -35;
+    let tilt = -16;
     let raf = 0;
-    const target = { x: 0, y: 0 };
-    const now = { x: 0, y: 0 };
-    const move = (e: PointerEvent) => {
-      target.x = e.clientX / window.innerWidth - 0.5;
-      target.y = e.clientY / window.innerHeight - 0.5;
-    };
-    const tick = () => {
-      now.x += (target.x - now.x) * 0.06;
-      now.y += (target.y - now.y) * 0.06;
-      el.style.setProperty("--ry", `${now.x * 10}deg`);
-      el.style.setProperty("--rx-tilt", `${now.y * -6}deg`);
+    let last = performance.now();
+    const born = last;
+    let held = false;
+    let drag: { x: number; spin: number } | null = null;
+    let velocity = 0;
+    const pointer = { x: 0, y: 0 };
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const p = phaseRef.current;
+      if (p === "turning") {
+        if (!drag) {
+          spin += (Math.abs(velocity) > 22 ? velocity : 22) * dt;
+          velocity *= 0.94;
+        }
+        tilt += (-16 - tilt) * 0.05;
+        // After one slow turn on its own, the casket settles and opens.
+        if (!drag && !held && now - born > 9000) open();
+      } else {
+        // Settle to face the viewer, then the lid lifts.
+        const target = Math.round(spin / 360) * 360 + pointer.x * 10;
+        spin += (target - spin) * 0.06;
+        tilt += (-50 + pointer.y * 6 - tilt) * 0.05;
+        if (p === "settling" && Math.abs(target - spin) < 4) {
+          phaseRef.current = "open";
+          setPhase("open");
+        }
+      }
+      el.style.setProperty("--spin", `${spin}deg`);
+      el.style.setProperty("--tilt", `${tilt}deg`);
       raf = requestAnimationFrame(tick);
     };
+
+    const down = (e: PointerEvent) => {
+      if (phaseRef.current !== "turning" || (e.target as HTMLElement).closest("button")) return;
+      drag = { x: e.clientX, spin };
+      held = true;
+      s.setPointerCapture(e.pointerId);
+    };
+    const move = (e: PointerEvent) => {
+      pointer.x = e.clientX / window.innerWidth - 0.5;
+      pointer.y = e.clientY / window.innerHeight - 0.5;
+      if (!drag) return;
+      const next = drag.spin + (e.clientX - drag.x) * 0.45;
+      velocity = (next - spin) * 30;
+      spin = next;
+    };
+    const up = () => {
+      drag = null;
+    };
+
+    if (reduce) {
+      phaseRef.current = "open";
+      setPhase("open");
+      el.style.setProperty("--spin", "0deg");
+      el.style.setProperty("--tilt", "-50deg");
+      return;
+    }
+    s.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerup", up);
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
+      s.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
     };
-  }, []);
+  }, [open]);
 
   const show = useCallback((i: number) => {
     setChosen(i);
     if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
-
-  const close = () => dialog.current?.close();
 
   useEffect(() => {
     const d = dialog.current!;
@@ -73,49 +133,65 @@ export function JewelBox() {
 
   const piece = chosen === null ? null : pieces[chosen];
   const step = (by: number) => setChosen((c) => (c === null ? 0 : (c + by + pieces.length) % pieces.length));
+  const isOpen = phase === "open";
 
   return (
     <>
-      <div ref={stage} className={styles.stage} data-focus={chosen !== null}>
-        <div className={styles.box} data-open={open}>
-          <div className={styles.lid} aria-hidden>
-            <div className={styles.lidInner}>
-              <span className={styles.monogram}>C</span>
+      <div ref={stage} className={styles.stage} data-focus={chosen !== null} data-phase={phase}>
+        <div className={styles.scene}>
+          <div ref={casket} className={styles.casket} data-open={isOpen}>
+            <div className={`${styles.face} ${styles.shadow}`} aria-hidden />
+            <div className={`${styles.face} ${styles.front}`} aria-hidden />
+            <div className={`${styles.face} ${styles.back}`} aria-hidden />
+            <div className={`${styles.face} ${styles.right}`} aria-hidden />
+            <div className={`${styles.face} ${styles.left}`} aria-hidden />
+            <div className={`${styles.face} ${styles.tray}`}>
+              <ul className={styles.grid} aria-label="The six compartments">
+                {pieces.map((p, i) => (
+                  <li key={p.id} style={{ ["--i" as string]: i }}>
+                    <button
+                      type="button"
+                      className={styles.well}
+                      onClick={() => show(i)}
+                      aria-haspopup="dialog"
+                      aria-label={`${p.name}, ${p.kind.toLowerCase()}`}
+                      tabIndex={isOpen ? 0 : -1}
+                    >
+                      <span className={styles.piece}>
+                        <PieceImage piece={p} uid={`w-${p.id}`} well />
+                      </span>
+                      <span className={styles.plate}>{p.short}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className={styles.lidOuter}>
-              <span className={styles.lidName}>Caratva</span>
+            <div className={styles.lid} aria-hidden>
+              <div className={`${styles.face} ${styles.lidTop}`} />
+              <div className={`${styles.face} ${styles.lidLining}`} />
+              <div className={`${styles.face} ${styles.lidFront}`} />
+              <div className={`${styles.face} ${styles.lidBack}`} />
+              <div className={`${styles.face} ${styles.lidRight}`} />
+              <div className={`${styles.face} ${styles.lidLeft}`} />
             </div>
           </div>
-          <div className={styles.tray}>
-            <ul className={styles.grid} aria-label="The six compartments">
-              {pieces.map((p, i) => (
-                <li key={p.id} style={{ ["--i" as string]: i }}>
-                  <button type="button" className={styles.well} onClick={() => show(i)} aria-haspopup="dialog" aria-label={`${p.name}, ${p.kind.toLowerCase()}`}>
-                    <span className={styles.piece}>
-                      <PieceImage piece={p} uid={`w-${p.id}`} well />
-                    </span>
-                    <span className={styles.plate}>
-                      <span className={styles.plateName}>{p.short}</span>
-                      <span className={styles.plateKind}>{p.kind}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className={styles.front} aria-hidden />
         </div>
-        {!open && (
-          <button type="button" className={`button glassy ${styles.opener}`} onClick={() => setOpen(true)}>
-            Open the box
-          </button>
-        )}
+        <div className={styles.controls}>
+          {isOpen ? (
+            <button type="button" className="button glassy" onClick={close}>Close the casket</button>
+          ) : (
+            <>
+              <button type="button" className="button" onClick={open}>Open the casket</button>
+              <span className={styles.hint}>or drag to turn it</span>
+            </>
+          )}
+        </div>
       </div>
 
-      <dialog ref={dialog} className={styles.pane} aria-labelledby="piece-name" onClick={(e) => e.target === dialog.current && close()}>
+      <dialog ref={dialog} className={styles.pane} aria-labelledby="piece-name" onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
         {piece && (
           <div className={`glass ${styles.paneInner}`} key={piece.id}>
-            <button type="button" className={styles.close} onClick={close} aria-label="Close">
+            <button type="button" className={styles.close} onClick={() => dialog.current?.close()} aria-label="Close">
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.5" /></svg>
             </button>
             <div className={styles.paneArt}>
@@ -149,14 +225,14 @@ export function JewelBox() {
               <p className={styles.price}>Price on request</p>
               <div className={styles.actions}>
                 <a
-                  href={`#commission`}
+                  href="#commission"
                   className="button"
                   onClick={() => {
                     try {
                       sessionStorage.setItem("caratva-piece", piece.id);
                     } catch {}
                     window.dispatchEvent(new CustomEvent("caratva:piece", { detail: piece.id }));
-                    close();
+                    dialog.current?.close();
                   }}
                 >
                   Commission this piece

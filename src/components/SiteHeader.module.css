@@ -8,16 +8,13 @@
 }
 
 .brand {
-  font-family: var(--display);
-  font-size: 2rem;
-  font-style: italic;
   text-decoration: none;
-  color: var(--gold-light);
+  display: inline-flex;
 }
 
 .tag { margin: 0; color: var(--dim); font-size: var(--step--1); }
 
-.cta { margin-left: auto; min-height: 44px; font-size: var(--step--1); }
+.cta { margin-left: auto; min-height: 44px; font-size: var(--step--1); white-space: nowrap; }
 
 /* visionOS-style ornament: a glass bar floating at the bottom of the window */
 .ornament {
@@ -31,6 +28,9 @@
   padding: 0.35rem;
   border-radius: 999px;
 }
+
+.ornament { transition: opacity 0.5s var(--ease), transform 0.5s var(--spring); }
+.ornament[data-shown="false"] { opacity: 0; transform: translate(-50%, 20px); pointer-events: none; }
 
 .ornament a {
   min-height: 42px;
@@ -53,6 +53,7 @@
   .long { display: none; }
   .short { display: inline; }
   .tag { display: none; }
+  .cta { padding: 0 1rem; }
   .ornament { width: calc(100% - 1.5rem); justify-content: space-around; }
   .ornament a { padding: 0 0.75rem; font-size: 0.8rem; }
 }

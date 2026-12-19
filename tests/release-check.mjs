@@ -39,11 +39,12 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   const text = await page.locator("body").innerText();
   const hit = text.match(banned);
   check("wording rules hold (no investment talk, no grown-stone shorthand)", !hit, hit?.[0]);
-  check("six compartments in the box", (await page.locator('button[aria-haspopup="dialog"]').count()) === 6);
-  await page.waitForTimeout(3200);
-  const lidOpacity = await page.evaluate(() => getComputedStyle(document.querySelector("[class*='lid']")).opacity);
-  check("on a phone the open lid fades away", Number(lidOpacity) < 0.1, lidOpacity);
+  check("six compartments in the casket", (await page.locator('button[aria-haspopup="dialog"]').count()) === 6);
   check("headline visible on a phone", await page.getByRole("heading", { level: 1 }).isVisible());
+  check("open button visible without scrolling on a phone", await page.getByRole("button", { name: "Open the casket" }).isVisible() && (await page.getByRole("button", { name: "Open the casket" }).boundingBox()).y < 844);
+  await page.getByRole("button", { name: "Open the casket" }).tap();
+  await page.waitForTimeout(4000);
+  check("tapping open lifts the lid", (await page.locator("[data-open='true']").count()) === 1);
   check("rooms bar has readable names", (await page.getByRole("navigation", { name: "Rooms" }).getByRole("link", { name: "Commission" }).count()) === 1);
   await page.locator('button[aria-haspopup="dialog"]').nth(4).tap();
   check("tapping a compartment opens its pane", await page.getByRole("heading", { name: "The Navaratna Medallion" }).isVisible());
@@ -54,13 +55,17 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
 {
   const { page, ctx } = await open(desktop);
   const box = page.locator("[data-open]");
-  check("the box starts closed", (await box.getAttribute("data-open")) === "false");
-  await page.waitForTimeout(1200);
-  check("the lid opens by itself", (await box.getAttribute("data-open")) === "true");
-  await page.mouse.move(1200, 300);
-  await page.waitForTimeout(500);
-  const ry = await page.evaluate(() => getComputedStyle(document.querySelector("[data-focus]")).getPropertyValue("--ry"));
-  check("the box leans toward the pointer", ry.trim() !== "" && ry.trim() !== "0deg", ry);
+  check("the casket starts closed", (await box.getAttribute("data-open")) === "false");
+  const spinAt = () => page.evaluate(() => parseFloat(document.querySelector("[data-open]").style.getPropertyValue("--spin")));
+  const s1 = await spinAt();
+  await page.waitForTimeout(1000);
+  const s2 = await spinAt();
+  check("the casket revolves while closed", s2 - s1 > 10, `${s1} to ${s2}`);
+  check("compartments are out of the tab order while closed", (await page.locator('button[aria-haspopup="dialog"][tabindex="-1"]').count()) === 6);
+  const carved = await page.evaluate(() => ["/casket/front.webp", "/casket/side.webp", "/casket/lid.webp", "/casket/lining.webp"].map((u) => performance.getEntriesByName(location.origin + u).length > 0));
+  check("carved casket panels load", carved.every(Boolean), JSON.stringify(carved));
+  await page.waitForTimeout(9000);
+  check("the casket opens by itself after a turn", (await box.getAttribute("data-open")) === "true");
 
   const wells = page.locator('button[aria-haspopup="dialog"]');
   const names = ["The Sovereign's Collar", "Neelam Rajkumari", "Chandbali of Two Moons", "The Jaali Cuff", "The Navaratna Medallion", "The Heir's Signet"];
@@ -120,6 +125,8 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   await page.keyboard.press("Tab");
   check("first Tab reaches the skip link", (await page.evaluate(() => document.activeElement?.textContent)) === "Skip to content");
   check("focus is visible", (await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)) !== "none");
+  await page.getByRole("button", { name: "Open the casket" }).click();
+  await page.waitForTimeout(3500);
   await page.locator('button[aria-haspopup="dialog"]').first().focus();
   await page.keyboard.press("Enter");
   check("a compartment opens from the keyboard", (await page.locator("dialog[open]").count()) === 1);
@@ -129,10 +136,9 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
 // ---------- Reduced motion ----------
 {
   const { page, ctx } = await open({ ...desktop, reducedMotion: "reduce" });
-  await page.mouse.move(1200, 300);
   await page.waitForTimeout(800);
-  const ry = await page.evaluate(() => getComputedStyle(document.querySelector("[data-focus]")).getPropertyValue("--ry"));
-  check("reduced motion: the box does not follow the pointer", ry.trim() === "" || ry.trim() === "0deg", ry);
+  const spin = await page.evaluate(() => document.querySelector("[data-open]").style.getPropertyValue("--spin"));
+  check("reduced motion: the casket stays still and opens at once", spin.trim() === "0deg" && (await page.locator("[data-open='true']").count()) === 1, spin);
   await ctx.close();
 }
 
@@ -140,7 +146,7 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
 {
   const r = await fetch(`${BASE}/does-not-exist`);
   check("unknown page returns 404", r.status === 404, String(r.status));
-  for (const asset of ["/icon.svg", "/manifest.webmanifest"]) {
+  for (const asset of ["/icon.svg", "/manifest.webmanifest", "/casket/front.webp", "/casket/lid.webp"]) {
     const a = await fetch(BASE + asset);
     check(`${asset} is served`, a.status === 200, String(a.status));
   }

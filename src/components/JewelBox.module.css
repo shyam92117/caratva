@@ -1,216 +1,259 @@
-/* ---------- The stage: the box sits in space and leans toward you ---------- */
+/* ---------- The stage: an antique casket turning in a pool of light ---------- */
 .stage {
-  --rx: 50deg;
-  --rx-tilt: 0deg;
-  --ry: 0deg;
+  /* Casket proportions follow the carved panels: width, depth, body height, lid height */
+  --W: min(78vw, 450px, 52vh);
+  --D: calc(var(--W) * 0.74);
+  --H: calc(var(--W) * 0.4);
+  --L: calc(var(--W) * 0.11);
   position: relative;
-  perspective: 2000px;
-  perspective-origin: 50% 20%;
-  padding: clamp(5rem, 14vw, 11rem) 0 3rem;
-  transition: filter 0.6s var(--ease), transform 0.7s var(--ease), opacity 0.6s var(--ease);
+  display: grid;
+  justify-items: center;
+  padding: calc(var(--W) * 0.62) 0 1rem;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  transition: filter 0.6s var(--ease), transform 0.7s var(--ease);
 }
 
-/* When a piece is chosen, the room recedes behind the glass */
+.stage[data-phase="open"] { cursor: default; }
+
 .stage[data-focus="true"] {
   filter: blur(10px) brightness(0.55);
   transform: scale(0.94);
 }
 
-.box {
-  --w: min(100%, 760px);
+.scene {
   position: relative;
-  width: var(--w);
-  margin-inline: auto;
-  transform-style: preserve-3d;
-  transform: rotateX(calc(var(--rx) + var(--rx-tilt))) rotateZ(calc(var(--ry) * -0.4)) rotateY(var(--ry));
-  transition: transform 0.2s linear;
+  width: var(--W);
+  height: calc(var(--H) + var(--D) * 0.55);
+  perspective: 1800px;
+  perspective-origin: 50% 0%;
 }
 
-/* ---------- Lid: hinged along the back edge ---------- */
-.lid {
+/* A pool of warm light on the floor under the casket */
+.scene::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  transform-origin: 50% 0%;
-  transform-style: preserve-3d;
-  transform: translateZ(34px) rotateX(0deg);
-  transition: transform 1.8s cubic-bezier(0.3, 0.8, 0.25, 1);
-  z-index: 3;
+  left: -30%;
+  right: -30%;
+  top: 10%;
+  height: 120%;
+  background: radial-gradient(50% 40% at 50% 55%, rgba(214, 185, 127, 0.22), transparent 70%);
+  pointer-events: none;
 }
 
-.box[data-open="true"] .lid { transform: translateZ(34px) rotateX(122deg); }
-
-.lidOuter,
-.lidInner {
+.casket {
+  --spin: -35deg;
+  --tilt: -16deg;
   position: absolute;
-  inset: 0;
-  border-radius: 22px;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt)) rotateY(var(--spin));
+}
+
+.face {
+  position: absolute;
+  left: calc(var(--fw) / -2);
+  top: calc(var(--fh) / -2);
+  width: var(--fw);
+  height: var(--fh);
+  background-size: cover;
+  background-position: center;
   backface-visibility: hidden;
 }
 
-/* Outside: oxblood lacquer with a gold inlay line */
-.lidOuter {
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(80% 60% at 35% 25%, rgba(255, 220, 200, 0.16), transparent 60%),
-    linear-gradient(160deg, #4a1424, #24070f 70%);
-  box-shadow: inset 0 0 0 10px rgba(0, 0, 0, 0.25), inset 0 0 0 11px rgba(214, 185, 127, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.15);
+/* ---------- Body ---------- */
+.front,
+.back {
+  --fw: var(--W);
+  --fh: var(--H);
+  background-image: url("/casket/front.webp");
+  box-shadow: inset 0 0 0 3px rgba(60, 35, 10, 0.8), inset 0 -18px 30px rgba(0, 0, 0, 0.45), inset 0 10px 20px rgba(255, 220, 160, 0.08);
 }
 
-.lidName {
-  font-family: var(--display);
-  font-style: italic;
-  font-size: var(--step-4);
-  color: var(--gold-light);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+.front { transform: translateZ(calc(var(--D) / 2)); }
+.back { transform: rotateY(180deg) translateZ(calc(var(--D) / 2)); }
+
+.right,
+.left {
+  --fw: var(--D);
+  --fh: var(--H);
+  background-image: url("/casket/side.webp");
+  box-shadow: inset 0 0 0 3px rgba(60, 35, 10, 0.8), inset 0 -18px 30px rgba(0, 0, 0, 0.5);
+  filter: brightness(0.78);
 }
 
-/* Inside of the lid: quilted ivory silk with a gold monogram */
-.lidInner {
-  transform: rotateX(180deg);
-  display: grid;
-  place-items: center;
-  background:
-    repeating-linear-gradient(45deg, rgba(120, 90, 60, 0.08) 0 1px, transparent 1px 26px),
-    repeating-linear-gradient(-45deg, rgba(120, 90, 60, 0.08) 0 1px, transparent 1px 26px),
-    radial-gradient(70% 70% at 50% 40%, #f3e8d6, #cdbb9d);
-  box-shadow: inset 0 0 0 10px #2a0b14, inset 0 0 0 11px rgba(214, 185, 127, 0.7), inset 0 0 60px rgba(70, 40, 20, 0.35);
+.right { transform: rotateY(90deg) translateZ(calc(var(--W) / 2)); }
+.left { transform: rotateY(-90deg) translateZ(calc(var(--W) / 2)); filter: brightness(0.92); }
+
+/* A soft shadow on the floor beneath the casket */
+.shadow {
+  --fw: calc(var(--W) * 1.25);
+  --fh: calc(var(--D) * 1.25);
+  transform: translateY(calc(var(--H) / 2 + 2px)) rotateX(90deg);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), transparent);
+  backface-visibility: visible;
 }
 
-.monogram {
-  font-family: var(--display);
-  font-style: italic;
-  font-size: clamp(4rem, 10vw, 7rem);
-  color: #a98a4f;
-  opacity: 0.8;
-}
-
-/* ---------- Tray: six velvet wells ---------- */
+/* ---------- Velvet tray at the mouth of the casket ---------- */
 .tray {
-  position: relative;
-  border-radius: 22px;
-  padding: clamp(12px, 2vw, 22px);
+  --fw: var(--W);
+  --fh: var(--D);
+  transform: rotateX(90deg) translateZ(calc(var(--H) / 2 - 1px));
+  padding: calc(var(--W) * 0.035);
   background:
-    radial-gradient(90% 80% at 40% 20%, rgba(255, 200, 200, 0.06), transparent 60%),
-    linear-gradient(160deg, #4a1424, #24070f 70%);
-  box-shadow: inset 0 0 0 1px rgba(214, 185, 127, 0.45), 0 60px 90px rgba(0, 0, 0, 0.55);
+    radial-gradient(80% 70% at 40% 30%, rgba(255, 190, 190, 0.06), transparent 60%),
+    linear-gradient(160deg, #3a0f1c, #1a050b 75%);
+  box-shadow: inset 0 0 0 4px #6b4a1e, inset 0 0 0 6px rgba(240, 210, 150, 0.5), inset 0 0 40px rgba(0, 0, 0, 0.7);
   transform-style: preserve-3d;
-}
-
-/* Front face of the box, for thickness */
-.front {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 34px;
-  transform-origin: 50% 100%;
-  transform: rotateX(-90deg);
-  border-radius: 0 0 22px 22px;
-  background: linear-gradient(180deg, #3a0f1c, #170409);
-  box-shadow: inset 0 1px 0 rgba(214, 185, 127, 0.5);
 }
 
 .grid {
   list-style: none;
   margin: 0;
   padding: 0;
+  height: 100%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: clamp(8px, 1.4vw, 16px);
+  grid-template-rows: repeat(2, 1fr);
+  gap: calc(var(--W) * 0.022);
   transform-style: preserve-3d;
 }
 
-.grid li { transform-style: preserve-3d; }
+.grid li { transform-style: preserve-3d; min-height: 0; }
 
 .well {
   position: relative;
-  display: grid;
+  display: block;
   width: 100%;
-  aspect-ratio: 1 / 0.92;
+  height: 100%;
   padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   cursor: pointer;
-  /* Velvet: deep, soft, and darker at the walls */
-  background:
-    radial-gradient(70% 70% at 50% 45%, #3c1422, #1a050b 80%);
-  box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.75), inset 0 -2px 0 rgba(214, 185, 127, 0.25), inset 0 0 0 1px rgba(214, 185, 127, 0.2);
+  background: radial-gradient(70% 70% at 50% 45%, #3c1422, #14040a 80%);
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(214, 185, 127, 0.35);
   transform-style: preserve-3d;
-  transition: box-shadow 0.4s var(--ease);
 }
 
 .piece {
   position: absolute;
-  inset: 6% 12% 28%;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  transform: translateZ(2px);
-  transition: transform 0.6s var(--spring), filter 0.6s var(--ease);
-  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5));
+  inset: 4px;
+  border-radius: 6px;
+  overflow: hidden;
+  transform: translateZ(1px);
+  transition: transform 0.6s var(--spring), filter 0.6s var(--ease), opacity 0.8s var(--ease);
 }
 
-/* Each piece settles into its well as the lid opens, one after another */
-.box[data-open="false"] .piece { opacity: 0; transform: translateZ(40px); }
-.box[data-open="true"] .piece {
-  opacity: 1;
-  transition-delay: calc(0.9s + var(--i) * 0.12s), calc(0.9s + var(--i) * 0.12s), 0s;
-  transition-property: transform, opacity, filter;
-  transition-duration: 0.9s, 0.9s, 0.6s;
-}
+/* Pieces appear one by one as the lid lifts */
+.casket[data-open="false"] .piece { opacity: 0; }
+.casket[data-open="true"] .piece { opacity: 1; transition-delay: calc(0.7s + var(--i) * 0.12s), calc(0.7s + var(--i) * 0.12s), calc(0.7s + var(--i) * 0.12s); }
 
 .well:hover .piece,
 .well:focus-visible .piece {
-  transform: translateZ(46px) scale(1.06);
-  filter: drop-shadow(0 26px 18px rgba(0, 0, 0, 0.55)) brightness(1.12);
+  transform: translateZ(calc(var(--W) * 0.06)) scale(1.06);
+  filter: drop-shadow(0 18px 16px rgba(0, 0, 0, 0.6)) brightness(1.12);
   transition-delay: 0s;
 }
 
-.well:hover,
-.well:focus-visible { box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(239, 220, 178, 0.8), 0 0 30px rgba(214, 185, 127, 0.18); }
+.well:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+
+.wellPhoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 .photo { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); }
-
-/* In a compartment the photograph becomes the velvet well itself */
-.wellPhoto {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 12px;
-}
 
 .plate {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 7%;
+  bottom: 6%;
   width: max-content;
+  max-width: 90%;
   margin-inline: auto;
-  z-index: 2;
-  transform: translateZ(4px);
-  display: grid;
-  justify-items: center;
-  padding: 0.25rem 0.8rem;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #e9d3a1, #b8955a);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ecd6a6, #b8955a);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.5);
   color: #2a1d0b;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(0.58rem, 1.3vw, 0.82rem);
   white-space: nowrap;
-  max-width: 92%;
+  transform: translateZ(2px);
 }
 
-.plateName { font-family: var(--display); font-weight: 600; font-size: clamp(0.72rem, 1.2vw, 0.95rem); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.plateKind { font-size: 0.62rem; opacity: 0.75; line-height: 1.2; }
-
-.opener {
+/* ---------- Lid, hinged along the back top edge ---------- */
+.lid {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translateY(calc(var(--H) / -2)) translateZ(calc(var(--D) / -2)) rotateX(0deg);
+  transition: transform 1.8s cubic-bezier(0.3, 0.8, 0.25, 1);
 }
+
+.casket[data-open="true"] .lid {
+  transform: translateY(calc(var(--H) / -2)) translateZ(calc(var(--D) / -2)) rotateX(104deg);
+}
+
+.lidTop {
+  --fw: calc(var(--W) + 6px);
+  --fh: calc(var(--D) + 6px);
+  background-image: url("/casket/lid.webp");
+  transform: translate3d(0, calc(var(--L) * -1), calc(var(--D) / 2)) rotateX(90deg);
+  box-shadow: inset 0 0 0 3px rgba(60, 35, 10, 0.85), inset 0 0 60px rgba(0, 0, 0, 0.25);
+}
+
+.lidLining {
+  --fw: var(--W);
+  --fh: var(--D);
+  background-image: url("/casket/lining.webp");
+  transform: translate3d(0, -1px, calc(var(--D) / 2)) rotateX(-90deg);
+  box-shadow: inset 0 0 30px rgba(60, 35, 10, 0.35);
+}
+
+.lidFront,
+.lidBack {
+  --fw: calc(var(--W) + 6px);
+  --fh: var(--L);
+  background-image: url("/casket/front.webp");
+  background-size: 100% auto;
+  background-position: center top;
+  box-shadow: inset 0 0 0 2px rgba(60, 35, 10, 0.85), inset 0 -8px 12px rgba(0, 0, 0, 0.35);
+}
+
+.lidFront { transform: translate3d(0, calc(var(--L) / -2), calc(var(--D) + 3px)); }
+.lidBack { transform: translate3d(0, calc(var(--L) / -2), -3px) rotateY(180deg); }
+
+.lidRight,
+.lidLeft {
+  --fw: calc(var(--D) + 6px);
+  --fh: var(--L);
+  background-image: url("/casket/side.webp");
+  background-size: 100% auto;
+  background-position: center top;
+  filter: brightness(0.8);
+  box-shadow: inset 0 0 0 2px rgba(60, 35, 10, 0.85);
+}
+
+.lidRight { transform: translate3d(calc(var(--W) / 2 + 3px), calc(var(--L) / -2), calc(var(--D) / 2)) rotateY(90deg); }
+.lidLeft { transform: translate3d(calc(var(--W) / -2 - 3px), calc(var(--L) / -2), calc(var(--D) / 2)) rotateY(-90deg); }
+
+.controls {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.hint { color: var(--dim); font-size: var(--step--1); }
 
 /* ---------- The glass pane a piece floats forward into ---------- */
 .pane {
@@ -294,15 +337,7 @@
 .stepper .button { min-height: 44px; width: 44px; padding: 0; font-size: 1.4rem; }
 
 @media (max-width: 860px) {
-  .stage { --rx: 28deg; perspective: 1400px; padding-top: 0.5rem; }
-  .grid { grid-template-columns: repeat(2, 1fr); }
-  .stage { padding-top: 1rem; }
-  /* On a phone the lid lifts away and fades, so it never covers the words above */
-  .box[data-open="true"] .lid {
-    transform: translateZ(34px) rotateX(150deg);
-    opacity: 0;
-    transition: transform 1.6s cubic-bezier(0.3, 0.8, 0.25, 1), opacity 0.9s ease 0.8s;
-  }
+  .stage { --W: min(84vw, 420px); padding-top: calc(var(--W) * 0.42); }
   .paneInner { grid-template-columns: 1fr; }
   .paneArt { max-width: 420px; justify-self: center; width: 100%; }
   .pane { width: 100vw; max-width: 100vw; margin: auto 0 0; max-height: 94dvh; }
@@ -313,7 +348,3 @@
 @media (prefers-reduced-motion: reduce) {
   .stage[data-focus="true"] { transform: none; }
 }
-
-.well:has(.wellPhoto) .piece { inset: 0; overflow: hidden; filter: none; }
-.well:has(.wellPhoto):hover .piece,
-.well:has(.wellPhoto):focus-visible .piece { transform: translateZ(30px) scale(1.04); filter: drop-shadow(0 24px 22px rgba(0, 0, 0, 0.6)) brightness(1.08); }
