@@ -66,6 +66,12 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   check("carved casket panels load", carved.every(Boolean), JSON.stringify(carved));
   await page.waitForTimeout(9000);
   check("the casket opens by itself after a turn", (await box.getAttribute("data-open")) === "true");
+  await page.getByRole("button", { name: "Close the casket" }).click();
+  await page.waitForTimeout(800);
+  check("Close the casket closes it", (await box.getAttribute("data-open")) === "false");
+  await page.getByRole("button", { name: "Open the casket" }).click();
+  await page.waitForTimeout(4000);
+  check("Open the casket opens it again", (await box.getAttribute("data-open")) === "true");
 
   const wells = page.locator('button[aria-haspopup="dialog"]');
   const names = ["The Sovereign's Collar", "Neelam Rajkumari", "Chandbali of Two Moons", "The Jaali Cuff", "The Navaratna Medallion", "The Heir's Signet"];
@@ -136,9 +142,21 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
 // ---------- Reduced motion ----------
 {
   const { page, ctx } = await open({ ...desktop, reducedMotion: "reduce" });
+  const spinAt = () => page.evaluate(() => parseFloat(document.querySelector("[data-open]").style.getPropertyValue("--spin")));
+  await page.waitForTimeout(600);
+  const a = await spinAt();
+  await page.waitForTimeout(1200);
+  const b = await spinAt();
+  check("reduced motion: the casket does not turn by itself", Math.abs(b - a) < 1, `${a} to ${b}`);
+  await page.getByRole("button", { name: "Open the casket" }).click();
+  await page.waitForTimeout(3000);
+  check("reduced motion: Open the casket still opens it", (await page.locator("[data-open='true']").count()) === 1);
+  await page.getByRole("button", { name: "Close the casket" }).click();
   await page.waitForTimeout(800);
-  const spin = await page.evaluate(() => document.querySelector("[data-open]").style.getPropertyValue("--spin"));
-  check("reduced motion: the casket stays still and opens at once", spin.trim() === "0deg" && (await page.locator("[data-open='true']").count()) === 1, spin);
+  check("reduced motion: it closes", (await page.locator("[data-open='false']").count()) === 1);
+  await page.getByRole("button", { name: "Open the casket" }).click();
+  await page.waitForTimeout(3000);
+  check("reduced motion: it opens again after closing", (await page.locator("[data-open='true']").count()) === 1);
   await ctx.close();
 }
 

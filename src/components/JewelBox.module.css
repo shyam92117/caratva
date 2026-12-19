@@ -266,7 +266,7 @@
   overflow: visible;
 }
 
-.pane::backdrop { background: rgba(5, 3, 8, 0.35); }
+.pane::backdrop { background: rgba(4, 8, 28, 0.4); }
 
 .pane[open] .paneInner { animation: float-in 0.8s var(--spring); }
 
@@ -282,7 +282,7 @@
   padding: clamp(1.4rem, 3.5vw, 3rem);
   max-height: 92dvh;
   overflow: auto;
-  background: linear-gradient(160deg, rgba(40, 22, 30, 0.72), rgba(14, 10, 16, 0.78) 60%);
+  background: linear-gradient(160deg, rgba(28, 40, 92, 0.78), rgba(10, 16, 46, 0.84) 60%);
 }
 
 .close {
@@ -347,4 +347,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .stage[data-focus="true"] { transform: none; }
+  /* Opening is the visitor's own request, so the lid still lifts gently */
+  .casket .lid { transition-duration: 1.4s !important; }
+  .casket .piece { transition-duration: 0.5s !important; }
 }

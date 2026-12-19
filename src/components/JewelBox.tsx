@@ -28,10 +28,12 @@ export function JewelBox() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [phase, setPhase] = useState<Phase>("turning");
   const phaseRef = useRef<Phase>("turning");
+  const openedOnce = useRef(false);
   const [chosen, setChosen] = useState<number | null>(null);
 
   const open = useCallback(() => {
     if (phaseRef.current === "turning") {
+      openedOnce.current = true;
       phaseRef.current = "settling";
       setPhase("settling");
     }
@@ -45,12 +47,15 @@ export function JewelBox() {
     const el = casket.current!;
     const s = stage.current!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let spin = -35;
+    // With reduced motion the casket never moves by itself; it still turns when
+    // dragged and still opens when asked, since those are the visitor's own actions.
+    let spin = reduce ? -24 : -35;
     let tilt = -16;
     let raf = 0;
     let last = performance.now();
     const born = last;
     let held = false;
+    let autoOpened = false;
     let drag: { x: number; spin: number } | null = null;
     let velocity = 0;
     const pointer = { x: 0, y: 0 };
@@ -61,12 +66,16 @@ export function JewelBox() {
       const p = phaseRef.current;
       if (p === "turning") {
         if (!drag) {
-          spin += (Math.abs(velocity) > 22 ? velocity : 22) * dt;
+          const idle = reduce ? 0 : 22;
+          spin += (Math.abs(velocity) > idle ? velocity : idle) * dt;
           velocity *= 0.94;
         }
         tilt += (-16 - tilt) * 0.05;
         // After one slow turn on its own, the casket settles and opens.
-        if (!drag && !held && now - born > 9000) open();
+        if (!reduce && !autoOpened && !openedOnce.current && !drag && !held && now - born > 9000) {
+          autoOpened = true;
+          open();
+        }
       } else {
         // Settle to face the viewer, then the lid lifts.
         const target = Math.round(spin / 360) * 360 + pointer.x * 10;
@@ -100,13 +109,6 @@ export function JewelBox() {
       drag = null;
     };
 
-    if (reduce) {
-      phaseRef.current = "open";
-      setPhase("open");
-      el.style.setProperty("--spin", "0deg");
-      el.style.setProperty("--tilt", "-50deg");
-      return;
-    }
     s.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerup", up);
