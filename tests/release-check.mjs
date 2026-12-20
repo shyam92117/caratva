@@ -61,11 +61,30 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   await page.waitForTimeout(1000);
   const s2 = await spinAt();
   check("the casket revolves while closed", s2 - s1 > 10, `${s1} to ${s2}`);
+  const stageBox = await page.locator("[data-phase]").boundingBox();
+  await page.mouse.move(stageBox.x + stageBox.width * 0.3, stageBox.y + stageBox.height * 0.5);
+  await page.waitForTimeout(400);
+  const m1 = await spinAt();
+  await page.mouse.move(stageBox.x + stageBox.width * 0.8, stageBox.y + stageBox.height * 0.5, { steps: 10 });
+  await page.waitForTimeout(900);
+  const m2 = await spinAt();
+  check("the casket turns with the mouse (most of a half turn across half the stage)", m2 - m1 > 120, `${m1} to ${m2}`);
+  await page.mouse.move(5, 5);
+  const before = await page.evaluate(() => [...document.querySelectorAll("[data-open] button[aria-haspopup] span")].slice(0, 1).map((e) => getComputedStyle(e).opacity)[0]);
+  check("the jewels are already in place inside before the lid lifts", before === "1", before);
+  check("sparkles are drawn over the velvet", (await page.locator("canvas[aria-hidden]").count()) === 1);
   check("compartments are out of the tab order while closed", (await page.locator('button[aria-haspopup="dialog"][tabindex="-1"]').count()) === 6);
   const carved = await page.evaluate(() => ["/casket/front.webp", "/casket/side.webp", "/casket/lid.webp", "/casket/lining.webp"].map((u) => performance.getEntriesByName(location.origin + u).length > 0));
   check("carved casket panels load", carved.every(Boolean), JSON.stringify(carved));
-  await page.waitForTimeout(9000);
-  check("the casket opens by itself after a turn", (await box.getAttribute("data-open")) === "true");
+  {
+    const fresh = await open(desktop);
+    await fresh.page.waitForTimeout(13000);
+    check("left alone, the casket opens by itself after a turn", (await fresh.page.locator("[data-open]").getAttribute("data-open")) === "true");
+    await fresh.ctx.close();
+  }
+  await page.getByRole("button", { name: "Open the casket" }).click();
+  await page.waitForTimeout(4000);
+  check("Open the casket opens it", (await box.getAttribute("data-open")) === "true");
   await page.getByRole("button", { name: "Close the casket" }).click();
   await page.waitForTimeout(800);
   check("Close the casket closes it", (await box.getAttribute("data-open")) === "false");
@@ -79,13 +98,26 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
     check(`compartment ${i + 1} is named for screen readers`, ((await wells.nth(i).getAttribute("aria-label")) || "").startsWith(names[i]));
   }
   await wells.nth(1).click();
+  await page.waitForTimeout(80);
+  const flying = await page.evaluate(() => document.querySelector("dialog[open] [data-pop]")?.getAnimations().length ?? 0);
+  check("the piece pops out of its compartment into the pane", flying > 0, String(flying));
+  await page.waitForTimeout(1000);
   const pane = page.locator("dialog[open]");
+  const zoomBox = await pane.locator("[data-on]").boundingBox();
+  await page.mouse.move(zoomBox.x + zoomBox.width * 0.4, zoomBox.y + zoomBox.height * 0.4);
+  await page.waitForTimeout(600);
+  check("pointing at the jewel magnifies it", (await pane.locator("[data-on='true']").count()) === 1);
+  await page.mouse.move(zoomBox.x - 40, zoomBox.y + 10);
+  await page.waitForTimeout(300);
+  check("moving away returns it to full view", (await pane.locator("[data-on='false']").count()) === 1);
+  check("full screen view is offered", await pane.getByRole("button", { name: "Full screen" }).isVisible());
+  check("no AI wording in the caption", !(await pane.innerText()).includes("AI design"));
   check("choosing a piece floats it forward", await pane.getByRole("heading", { name: "Neelam Rajkumari" }).isVisible());
   check("the room recedes behind the pane", (await page.locator("[data-focus='true']").count()) === 1);
   check("pane says one of one", await pane.getByText("One of one, made once and never repeated.").isVisible());
   check("pane shows stones, metal and bench hours", (await pane.locator("dt").allInnerTexts()).join("|") === "Stones|Metal|At the bench|Made yours");
   check("price is on request", await pane.getByText("Price on request").isVisible());
-  check("picture is labelled honestly", await pane.getByText(/Atelier sketch|AI design picture/).isVisible());
+  check("picture is labelled honestly", await pane.getByText(/Atelier sketch|Design concept/).isVisible());
   const described = await pane.evaluate((d) => {
     const art = d.querySelector("img[alt], svg[role='img']");
     return (art?.getAttribute("alt") || art?.getAttribute("aria-label") || "").length;

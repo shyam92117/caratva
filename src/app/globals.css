@@ -1,7 +1,7 @@
 /* Caratva: a private atelier seen through glass. Deep night, warm light, champagne gold. */
 :root {
-  --night: #240a36;
-  --night-2: #33104a;
+  --night: #4a1753;
+  --night-2: #6a2774;
   --oxblood: #2b0d16;
   --ivory: #f3ece0;
   --mist: #b9b0a3;
@@ -9,6 +9,7 @@
   --gold: #d6b97f;
   --gold-deep: #a98a4f;
   --gold-light: #efdcb2;
+  --orchid: #c660ce;
 
   /* Glass: frosted panes that float in front of the scene */
   --glass: rgba(255, 248, 236, 0.06);
@@ -54,14 +55,14 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   /* A room lit from one side, so the glass has something to catch */
-  /* Royal purple velvet: a deep aubergine pile, soft sheen where the light lies on it,
-     and long shadowed folds, as if the page were draped in cloth */
+  /* Orchid velvet (#C660CE): the colour itself where the light lies on the pile,
+     deeper shades of it in the long folds, as if the page were draped in cloth */
   background:
-    radial-gradient(45% 38% at 70% 24%, rgba(236, 196, 255, 0.14), transparent 70%),
-    radial-gradient(60% 50% at 14% 8%, rgba(214, 185, 127, 0.08), transparent 60%),
-    linear-gradient(112deg, transparent 0%, rgba(0, 0, 0, 0.28) 18%, transparent 30%, rgba(190, 120, 220, 0.08) 42%, transparent 52%, rgba(0, 0, 0, 0.3) 68%, transparent 80%, rgba(190, 120, 220, 0.07) 90%, transparent 100%),
-    radial-gradient(80% 70% at 50% 120%, rgba(12, 2, 20, 0.9), transparent 70%),
-    linear-gradient(165deg, #4a1868 0%, #33104a 38%, #240a36 70%, #170524 100%);
+    radial-gradient(42% 36% at 70% 26%, rgba(198, 96, 206, 0.55), transparent 70%),
+    radial-gradient(60% 50% at 14% 6%, rgba(214, 185, 127, 0.08), transparent 60%),
+    linear-gradient(112deg, transparent 0%, rgba(20, 0, 30, 0.32) 18%, transparent 30%, rgba(198, 96, 206, 0.16) 42%, transparent 52%, rgba(20, 0, 30, 0.34) 68%, transparent 80%, rgba(198, 96, 206, 0.12) 90%, transparent 100%),
+    radial-gradient(80% 70% at 50% 120%, rgba(18, 2, 24, 0.9), transparent 70%),
+    linear-gradient(165deg, #8a3a96 0%, #6a2774 34%, #4a1753 66%, #2b0b33 100%);
   background-attachment: fixed;
   min-height: 100vh;
 }
@@ -192,3 +193,7 @@ body::before {
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8  0 0 0 0 0.6  0 0 0 0 0.9  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
+/* Content sits above the sparkle layer */
+main,
+footer { position: relative; z-index: 1; }

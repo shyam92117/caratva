@@ -8,6 +8,7 @@ import "@fontsource/tiro-devanagari-hindi/devanagari-400.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { Sparkles } from "@/components/Sparkles";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://caratva.web.app"),
@@ -18,12 +19,13 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
 };
 
-export const viewport: Viewport = { themeColor: "#240a36", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#4a1753", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN">
       <body>
+        <Sparkles />
         <a href="#main" className="skip">Skip to content</a>
         <SiteHeader />
         <main id="main">{children}</main>

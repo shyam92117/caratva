@@ -1,0 +1,53 @@
+.wrap { display: grid; gap: 0.6rem; }
+
+.box {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  cursor: zoom-in;
+  touch-action: pan-y;
+  background: #0d0412;
+}
+
+.box[data-on="true"] { cursor: zoom-out; touch-action: none; }
+
+.inner {
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+.box[data-on="true"] .inner { transform: scale(2.6); }
+
+/* Full screen: the jewel fills the display on black velvet */
+.box:fullscreen {
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+  background: radial-gradient(60% 60% at 50% 45%, #2a0d38, #07020b);
+}
+
+.box:fullscreen .inner { width: min(100vw, 100vh); }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+
+.hint { font-size: 0.78rem; color: var(--dim); }
+
+.touch { display: none; }
+
+@media (hover: none) {
+  .mouse { display: none; }
+  .touch { display: inline; }
+}
+
+.full {
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass-strong);
+  color: var(--ivory);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.full:hover { border-color: var(--glass-lit); }

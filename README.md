@@ -10,7 +10,7 @@ Live preview: https://caratva.web.app (sample stones and prices).
 High jewellery, made to order. One page, built as a spatial interface:
 
 - **The box:** a lacquered jewellery box that opens by itself, six velvet compartments that rise as you near them, and a glass pane that each piece floats forward into while the room recedes. The box leans toward the pointer.
-- **Six design concepts** in `src/lib/pieces.ts`, drawn as gold-line atelier sketches (`src/components/Sketch.tsx`). Add a `photo` path to any piece and the picture replaces the sketch everywhere.
+- **Six design concepts** in `src/lib/pieces.ts`, drawn as gold-line atelier sketches (`src/components/Sketch.tsx`). Add a `photo` path to any piece and the picture replaces the sketch everywhere, captioned "Design concept. Your piece is made to order."
 - **We find, we mine, we create**, the five sittings from sketch to heirloom, and a private commission form that saves to Firestore `requests`.
 
 ## Run it

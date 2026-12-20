@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pieces, type Piece } from "@/lib/pieces";
 import { Sketch } from "./Sketch";
+import { Zoom } from "./Zoom";
 import styles from "./JewelBox.module.css";
 
 /** Picture of a piece: its photograph when one exists, otherwise the atelier sketch. */
@@ -39,6 +40,7 @@ export function JewelBox() {
     }
   }, []);
   const close = useCallback(() => {
+    stage.current?.dispatchEvent(new Event("caratva:reset"));
     phaseRef.current = "turning";
     setPhase("turning");
   }, []);
@@ -47,40 +49,48 @@ export function JewelBox() {
     const el = casket.current!;
     const s = stage.current!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // With reduced motion the casket never moves by itself; it still turns when
-    // dragged and still opens when asked, since those are the visitor's own actions.
+    // With reduced motion the casket never moves by itself; it still follows the
+    // mouse, turns when dragged and opens when asked, since those are the visitor's own actions.
     let spin = reduce ? -24 : -35;
     let tilt = -16;
     let raf = 0;
     let last = performance.now();
     const born = last;
-    let held = false;
+    let touched = false;
     let autoOpened = false;
-    let drag: { x: number; spin: number } | null = null;
-    let velocity = 0;
-    const pointer = { x: 0, y: 0 };
+    let hovering = false;
+    let anchor = 0; // spin at which the pointer's current position maps to the casket's current angle
+    let openTurn = 0; // extra turn given to the open casket by dragging
+    let drag: { x: number; start: number; moved: boolean } | null = null;
+    let suppressClick = false;
+    const pointer = { x: 0.5, y: 0.5 };
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const p = phaseRef.current;
       if (p === "turning") {
-        if (!drag) {
-          const idle = reduce ? 0 : 22;
-          spin += (Math.abs(velocity) > idle ? velocity : idle) * dt;
-          velocity *= 0.94;
+        if (hovering) {
+          // The casket follows the mouse all the way round: across the stage is a full turn.
+          const target = anchor + (pointer.x - 0.5) * 360;
+          spin += (target - spin) * 0.12;
+          tilt += (-16 + (pointer.y - 0.5) * -34 - tilt) * 0.1;
+        } else {
+          if (!reduce) spin += 22 * dt;
+          tilt += (-16 - tilt) * 0.05;
         }
-        tilt += (-16 - tilt) * 0.05;
-        // After one slow turn on its own, the casket settles and opens.
-        if (!reduce && !autoOpened && !openedOnce.current && !drag && !held && now - born > 9000) {
+        // After one slow turn on its own, the casket settles and opens, once.
+        if (!reduce && !autoOpened && !openedOnce.current && !touched && now - born > 9000) {
           autoOpened = true;
           open();
         }
       } else {
-        // Settle to face the viewer, then the lid lifts.
-        const target = Math.round(spin / 360) * 360 + pointer.x * 10;
-        spin += (target - spin) * 0.06;
-        tilt += (-50 + pointer.y * 6 - tilt) * 0.05;
+        // Face the viewer (plus any turn you've dragged in), sway gently with the mouse.
+        const front = Math.round((spin - openTurn) / 360) * 360;
+        const sway = hovering ? (pointer.x - 0.5) * 24 : 0;
+        const target = front + openTurn + sway;
+        spin += (target - spin) * 0.08;
+        tilt += (-50 + (hovering ? (pointer.y - 0.5) * 18 : 0) - tilt) * 0.06;
         if (p === "settling" && Math.abs(target - spin) < 4) {
           phaseRef.current = "open";
           setPhase("open");
@@ -91,40 +101,107 @@ export function JewelBox() {
       raf = requestAnimationFrame(tick);
     };
 
-    const down = (e: PointerEvent) => {
-      if (phaseRef.current !== "turning" || (e.target as HTMLElement).closest("button")) return;
-      drag = { x: e.clientX, spin };
-      held = true;
-      s.setPointerCapture(e.pointerId);
+    const local = (e: PointerEvent) => {
+      const r = s.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    };
+    const enter = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const l = local(e);
+      pointer.x = l.x;
+      pointer.y = l.y;
+      anchor = spin - (l.x - 0.5) * 360;
+      hovering = true;
+      touched = true;
+    };
+    const leave = () => {
+      hovering = false;
     };
     const move = (e: PointerEvent) => {
-      pointer.x = e.clientX / window.innerWidth - 0.5;
-      pointer.y = e.clientY / window.innerHeight - 0.5;
+      const l = local(e);
+      pointer.x = l.x;
+      pointer.y = l.y;
       if (!drag) return;
-      const next = drag.spin + (e.clientX - drag.x) * 0.45;
-      velocity = (next - spin) * 30;
-      spin = next;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 6) drag.moved = true;
+      if (!drag.moved) return;
+      if (phaseRef.current === "turning") {
+        // Dragging (or swiping on a phone) turns it; the mouse-follow picks up from here.
+        spin = drag.start + dx * 0.6;
+        anchor = spin - (pointer.x - 0.5) * 360;
+      } else {
+        openTurn = drag.start + dx * 0.6;
+      }
+    };
+    const down = (e: PointerEvent) => {
+      if ((e.target as HTMLElement).closest(`.${styles.controls}`)) return;
+      touched = true;
+      drag = { x: e.clientX, start: phaseRef.current === "turning" ? spin : openTurn, moved: false };
     };
     const up = () => {
+      if (drag?.moved) suppressClick = true;
       drag = null;
     };
+    // A drag that ends over a compartment shouldn't also open it.
+    const click = (e: MouseEvent) => {
+      if (suppressClick) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressClick = false;
+      }
+    };
+    const reset = () => {
+      openTurn = 0;
+    };
 
+    s.addEventListener("pointerenter", enter);
+    s.addEventListener("pointerleave", leave);
     s.addEventListener("pointerdown", down);
+    s.addEventListener("click", click, true);
+    s.addEventListener("caratva:reset", reset);
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerup", up);
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
+      s.removeEventListener("pointerenter", enter);
+      s.removeEventListener("pointerleave", leave);
       s.removeEventListener("pointerdown", down);
+      s.removeEventListener("click", click, true);
+      s.removeEventListener("caratva:reset", reset);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
     };
   }, [open]);
 
-  const show = useCallback((i: number) => {
+  const origin = useRef<DOMRect | null>(null);
+  const show = useCallback((i: number, from?: Element | null) => {
+    origin.current = from?.getBoundingClientRect() ?? null;
     setChosen(i);
     if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
+
+  // The piece pops out of its compartment and flies up into the pane.
+  useEffect(() => {
+    if (chosen === null || !origin.current) return;
+    const from = origin.current;
+    origin.current = null;
+    const img = dialog.current?.querySelector<HTMLElement>("[data-pop]");
+    if (!img || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = img.getBoundingClientRect();
+    if (!to.width) return;
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const k = from.width / to.width;
+    img.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px) scale(${k}) rotate(-6deg)`, filter: "brightness(1.4)" },
+        { transform: `translate(${dx * 0.35}px, ${dy * 0.35 - 60}px) scale(${(k + 1) / 2}) rotate(3deg)`, filter: "brightness(1.2)", offset: 0.55 },
+        { transform: "none", filter: "none" },
+      ],
+      { duration: 900, easing: "cubic-bezier(0.2, 0.9, 0.25, 1)" },
+    );
+  }, [chosen]);
 
   useEffect(() => {
     const d = dialog.current!;
@@ -154,7 +231,7 @@ export function JewelBox() {
                     <button
                       type="button"
                       className={styles.well}
-                      onClick={() => show(i)}
+                      onClick={(e) => show(i, e.currentTarget.querySelector("img"))}
                       aria-haspopup="dialog"
                       aria-label={`${p.name}, ${p.kind.toLowerCase()}`}
                       tabIndex={isOpen ? 0 : -1}
@@ -184,7 +261,7 @@ export function JewelBox() {
           ) : (
             <>
               <button type="button" className="button" onClick={open}>Open the casket</button>
-              <span className={styles.hint}>or drag to turn it</span>
+              <span className={styles.hint}><span className={styles.hintMouse}>or move your mouse across it to turn it</span><span className={styles.hintTouch}>or swipe to turn it</span></span>
             </>
           )}
         </div>
@@ -197,8 +274,16 @@ export function JewelBox() {
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.5" /></svg>
             </button>
             <div className={styles.paneArt}>
-              <PieceImage piece={piece} draw uid={`p-${piece.id}`} label={`${piece.name}, ${piece.kind.toLowerCase()}: ${piece.line}`} />
-              <p className={styles.note}>{piece.photo ? "AI design picture. Your piece is made to order." : "Atelier sketch. Your piece is drawn again, for you, at the first sitting."}</p>
+              <div data-pop>
+                {piece.photo ? (
+                  <Zoom label={piece.name}>
+                    <PieceImage piece={piece} draw uid={`p-${piece.id}`} label={`${piece.name}, ${piece.kind.toLowerCase()}: ${piece.line}`} />
+                  </Zoom>
+                ) : (
+                  <PieceImage piece={piece} draw uid={`p-${piece.id}`} label={`${piece.name}, ${piece.kind.toLowerCase()}: ${piece.line}`} />
+                )}
+              </div>
+              <p className={styles.note}>{piece.photo ? "Design concept. Your piece is made to order." : "Atelier sketch. Your piece is drawn again, for you, at the first sitting."}</p>
             </div>
             <div className={styles.paneText}>
               <p className={`deva ${styles.deva}`} lang="hi">{piece.deva}</p>

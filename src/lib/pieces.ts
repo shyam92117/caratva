@@ -15,7 +15,7 @@ export type Piece = {
   weeks: string;
   /** What the owner can make theirs. */
   yours: string;
-  /** Set when a photograph or AI design picture exists in /public/pieces. */
+  /** Set when a picture of the design exists in /public/pieces. */
   photo?: string;
 };
 
