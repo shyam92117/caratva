@@ -308,7 +308,7 @@ export function JewelBox() {
               )}
               <div data-pop className={styles.viewer}>
                 {view === "out" && SPINS[piece.id] ? (
-                  <Spin id={piece.id} frames={SPINS[piece.id]} label={piece.name} />
+                  <Spin id={piece.id} set={SPINS[piece.id]} label={piece.name} />
                 ) : view === "out" && (MODELS as readonly string[]).includes(piece.id) ? (
                   <Jewel3D id={piece.id} label={piece.name} />
                 ) : piece.photo ? (
@@ -319,7 +319,7 @@ export function JewelBox() {
                   <PieceImage piece={piece} draw uid={`p-${piece.id}`} label={`${piece.name}, ${piece.kind.toLowerCase()}: ${piece.line}`} />
                 )}
               </div>
-              {view === "out" && <p className={styles.turnHint}><span className={styles.hintMouse}>Drag to turn it in the light</span><span className={styles.hintTouch}>Swipe to turn it in the light</span></p>}
+              {view === "out" && <p className={styles.turnHint}>{SPINS[piece.id]?.flip ? (<><span className={styles.hintMouse}>Drag sideways to turn it, up or down to turn it over</span><span className={styles.hintTouch}>Swipe sideways to turn it, up or down to turn it over</span></>) : (<><span className={styles.hintMouse}>Drag to turn it in the light</span><span className={styles.hintTouch}>Swipe to turn it in the light</span></>)}</p>}
               <p className={styles.note}>{piece.photo ? "Design concept. Your piece is made to order." : "Atelier sketch. Your piece is drawn again, for you, at the first sitting."}</p>
             </div>
             <div className={styles.paneText}>

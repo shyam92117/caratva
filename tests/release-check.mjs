@@ -140,6 +140,19 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   await page.waitForTimeout(300);
   check("dragging turns the piece to another view", (await at()) !== spinBefore);
   check("dragging the spin does not close the card", (await page.locator("dialog[open]").count()) === 1);
+  // up and down turns it over: the piece glides back to the front, then tumbles end over end
+  check("the ring can also be turned upside down", (await spin.getAttribute("data-axes")) === "2");
+  const flipBefore = await at();
+  await page.mouse.move(sbox.x + sbox.width / 2, sbox.y + sbox.height * 0.8);
+  await page.mouse.down();
+  await page.mouse.move(sbox.x + sbox.width / 2, sbox.y + sbox.height * 0.75, { steps: 3 });
+  await page.waitForTimeout(800);
+  await page.mouse.move(sbox.x + sbox.width / 2, sbox.y + sbox.height * 0.3, { steps: 10 });
+  await page.waitForTimeout(200);
+  const flipAfter = await at();
+  await page.mouse.up();
+  check("dragging up turns it over", flipAfter !== flipBefore);
+  check("turning it over does not close the card", (await page.locator("dialog[open]").count()) === 1);
   const spun = [];
   for (let k = 0; k < 6; k++) {
     await page.getByRole("button", { name: "Next piece" }).click();

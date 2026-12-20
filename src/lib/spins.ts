@@ -1,10 +1,17 @@
-/** Pieces that have a filmed 360-degree spin, and how many frames each has (in /public/spins/<id>/).
- * Frames where the film dissolved instead of turning were removed (ring 46-50, cuff 20-23 and 45-48). */
-export const SPINS: Record<string, number> = {
-  haar: 72,
-  neelam: 67,
-  chandbali: 72,
-  jaali: 64,
-  navaratna: 72,
-  signet: 72,
+/**
+ * Pieces that have a filmed 360-degree spin (frames in /public/spins/<id>/) and,
+ * where the film worked, an end-over-end flip (/public/spins/<id>/flip/).
+ * Turn frames where the film dissolved instead of turning were removed
+ * (ring 46-50, cuff 20-23 and 45-48). Flip frames are spaced by movement.
+ * The chandbalis' flip film only turned sideways, so it is left out.
+ */
+import type { SpinSet } from "@/components/Spin";
+
+export const SPINS: Record<string, SpinSet> = {
+  haar: { turn: 72, flip: 72 },
+  neelam: { turn: 67, flip: 72 },
+  chandbali: { turn: 72 },
+  jaali: { turn: 64, flip: 72 },
+  navaratna: { turn: 72, flip: 72 },
+  signet: { turn: 72, flip: 72 },
 };
