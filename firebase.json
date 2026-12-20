@@ -60,15 +60,6 @@
             "value": "no-cache"
           }
         ]
-      },
-      {
-        "source": "/frames/**",
-        "headers": [
-          {
-            "key": "Access-Control-Allow-Origin",
-            "value": "*"
-          }
-        ]
       }
     ]
   },

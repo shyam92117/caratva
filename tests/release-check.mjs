@@ -125,32 +125,28 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   check("the card fits in one screen", fit);
   await pane.getByRole("button", { name: /Out of the case/ }).click();
   await page.waitForTimeout(300);
-  const model = pane.locator("[data-model='neelam']");
-  await model.waitFor({ state: "attached", timeout: 15000 });
-  await page.waitForTimeout(800);
-  const mbox = await model.boundingBox();
-  check("the 3D model has room in the card", !!mbox && mbox.width > 150 && mbox.height > 150, JSON.stringify(mbox));
-  await page.waitForFunction(() => ["ready", "failed"].includes(document.querySelector("[data-model]")?.dataset.state), null, { timeout: 60000 });
-  const modelState = await model.getAttribute("data-state");
-  check("out of the case, the sapphire ring is a 3D model (or says plainly it can't show)", modelState === "ready" || (await model.innerText()).includes("could not show"), modelState);
-  if (modelState === "ready") {
-    const drawn = await model.evaluate((e) => { const c = e.querySelector("canvas"); return !!c && c.width > 100 && c.height > 100; });
-    check("the 3D model draws on a canvas", drawn);
-    const mb = await model.boundingBox();
-    await page.mouse.move(mb.x + mb.width / 2, mb.y + mb.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(mb.x + mb.width / 2 + 120, mb.y + mb.height / 2, { steps: 8 });
-    await page.mouse.up();
-    check("dragging the 3D model does not close the card", (await page.locator("dialog[open]").count()) === 1);
-    // every piece has its own model: step round the box once, in 3D
-    const loaded = [];
-    for (let k = 0; k < 6; k++) {
-      await page.getByRole("button", { name: "Next piece" }).click();
-      await page.waitForFunction(() => document.querySelector("[data-model]")?.dataset.state === "ready" || document.querySelector("[data-model]")?.dataset.state === "failed", null, { timeout: 60000 });
-      loaded.push(await page.evaluate(() => `${document.querySelector("[data-model]").dataset.model}:${document.querySelector("[data-model]").dataset.state}`));
-    }
-    check("all six pieces open as 3D models", loaded.filter((x) => x.endsWith(":ready")).length === 6 && new Set(loaded).size === 6, loaded.join(" "));
+  const spin = pane.locator("[data-spin='neelam']");
+  await spin.waitFor({ state: "attached", timeout: 15000 });
+  const sbox = await spin.boundingBox();
+  check("the spin has room in the card", !!sbox && sbox.width > 150 && sbox.height > 150, JSON.stringify(sbox));
+  await page.waitForFunction(() => document.querySelector("[data-spin]")?.dataset.ready === "true", null, { timeout: 60000 });
+  check("out of the case, the sapphire ring turns in a filmed 360-degree spin", (await spin.getAttribute("data-ready")) === "true");
+  const at = () => spin.evaluate((e) => e.querySelector("canvas").toDataURL("image/jpeg", 0.3).length);
+  const spinBefore = await at();
+  await page.mouse.move(sbox.x + sbox.width / 2, sbox.y + sbox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(sbox.x + sbox.width / 2 + 160, sbox.y + sbox.height / 2, { steps: 10 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  check("dragging turns the piece to another view", (await at()) !== spinBefore);
+  check("dragging the spin does not close the card", (await page.locator("dialog[open]").count()) === 1);
+  const spun = [];
+  for (let k = 0; k < 6; k++) {
+    await page.getByRole("button", { name: "Next piece" }).click();
+    await page.waitForFunction(() => document.querySelector("[data-spin]")?.dataset.ready === "true", null, { timeout: 60000 });
+    spun.push(await page.evaluate(() => document.querySelector("[data-spin]").dataset.spin));
   }
+  check("all six pieces open as filmed spins", new Set(spun).size === 6, spun.join(" "));
   await pane.getByRole("button", { name: "In the case" }).click();
   await page.waitForTimeout(300);
   check("full screen view is offered", await pane.getByRole("button", { name: "Full screen" }).isVisible());

@@ -6,6 +6,8 @@ import { Sketch } from "./Sketch";
 import { Zoom } from "./Zoom";
 import styles from "./JewelBox.module.css";
 import { Jewel3D } from "./Jewel3D";
+import { Spin } from "./Spin";
+import { SPINS } from "@/lib/spins";
 import { MODELS } from "@/lib/jewels3d/ids";
 
 /** Picture of a piece: its photograph when one exists, otherwise the atelier sketch. */
@@ -305,7 +307,9 @@ export function JewelBox() {
                 </div>
               )}
               <div data-pop className={styles.viewer}>
-                {view === "out" && (MODELS as readonly string[]).includes(piece.id) ? (
+                {view === "out" && SPINS[piece.id] ? (
+                  <Spin id={piece.id} frames={SPINS[piece.id]} label={piece.name} />
+                ) : view === "out" && (MODELS as readonly string[]).includes(piece.id) ? (
                   <Jewel3D id={piece.id} label={piece.name} />
                 ) : piece.photo ? (
                   <Zoom label={piece.name}>
