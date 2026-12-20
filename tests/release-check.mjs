@@ -142,6 +142,14 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
     await page.mouse.move(mb.x + mb.width / 2 + 120, mb.y + mb.height / 2, { steps: 8 });
     await page.mouse.up();
     check("dragging the 3D model does not close the card", (await page.locator("dialog[open]").count()) === 1);
+    // every piece has its own model: step round the box once, in 3D
+    const loaded = [];
+    for (let k = 0; k < 6; k++) {
+      await page.getByRole("button", { name: "Next piece" }).click();
+      await page.waitForFunction(() => document.querySelector("[data-model]")?.dataset.state === "ready" || document.querySelector("[data-model]")?.dataset.state === "failed", null, { timeout: 60000 });
+      loaded.push(await page.evaluate(() => `${document.querySelector("[data-model]").dataset.model}:${document.querySelector("[data-model]").dataset.state}`));
+    }
+    check("all six pieces open as 3D models", loaded.filter((x) => x.endsWith(":ready")).length === 6 && new Set(loaded).size === 6, loaded.join(" "));
   }
   await pane.getByRole("button", { name: "In the case" }).click();
   await page.waitForTimeout(300);

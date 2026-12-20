@@ -5,7 +5,6 @@ import { pieces, type Piece } from "@/lib/pieces";
 import { Sketch } from "./Sketch";
 import { Zoom } from "./Zoom";
 import styles from "./JewelBox.module.css";
-import { Turn3D } from "./Turn3D";
 import { Jewel3D } from "./Jewel3D";
 import { MODELS } from "@/lib/jewels3d/ids";
 
@@ -308,8 +307,6 @@ export function JewelBox() {
               <div data-pop className={styles.viewer}>
                 {view === "out" && (MODELS as readonly string[]).includes(piece.id) ? (
                   <Jewel3D id={piece.id} label={piece.name} />
-                ) : piece.photo && view === "out" ? (
-                  <Turn3D src={piece.photo.replace(".webp", "-cut.webp")} label={piece.name} />
                 ) : piece.photo ? (
                   <Zoom label={piece.name}>
                     <PieceImage piece={piece} draw uid={`p-${piece.id}`} label={`${piece.name}, ${piece.kind.toLowerCase()}: ${piece.line}`} />
