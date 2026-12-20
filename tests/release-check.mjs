@@ -126,7 +126,10 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   await pane.getByRole("button", { name: /Out of the case/ }).click();
   await page.waitForTimeout(300);
   const model = pane.locator("[data-model='neelam']");
-  await model.waitFor({ timeout: 5000 });
+  await model.waitFor({ state: "attached", timeout: 15000 });
+  await page.waitForTimeout(800);
+  const mbox = await model.boundingBox();
+  check("the 3D model has room in the card", !!mbox && mbox.width > 150 && mbox.height > 150, JSON.stringify(mbox));
   await page.waitForFunction(() => ["ready", "failed"].includes(document.querySelector("[data-model]")?.dataset.state), null, { timeout: 60000 });
   const modelState = await model.getAttribute("data-state");
   check("out of the case, the sapphire ring is a 3D model (or says plainly it can't show)", modelState === "ready" || (await model.innerText()).includes("could not show"), modelState);
