@@ -4,7 +4,7 @@
   "description": "High jewellery, made once for one owner.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#4a1753",
-  "theme_color": "#4a1753",
+  "background_color": "#1e0825",
+  "theme_color": "#1e0825",
   "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

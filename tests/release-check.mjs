@@ -48,6 +48,16 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   check("rooms bar has readable names", (await page.getByRole("navigation", { name: "Rooms" }).getByRole("link", { name: "Commission" }).count()) === 1);
   await page.locator('button[aria-haspopup="dialog"]').nth(4).tap();
   check("tapping a compartment opens its pane", await page.getByRole("heading", { name: "The Navaratna Medallion" }).isVisible());
+  await page.waitForTimeout(900);
+  const phoneCard = await page.evaluate(() => {
+    const d = document.querySelector("dialog[open]").firstElementChild;
+    const r = d.getBoundingClientRect();
+    const t = d.querySelector("[class*=paneText]");
+    const btn = [...d.querySelectorAll("a.button, button")].filter((b) => b.offsetParent).every((b) => b.getBoundingClientRect().height <= 50);
+    return { fits: r.top >= 0 && r.bottom <= innerHeight + 1 && t.scrollHeight <= t.clientHeight + 1, btn };
+  });
+  check("on a phone the card fits one screen without scrolling", phoneCard.fits, JSON.stringify(phoneCard));
+  check("on a phone the card's buttons stay on one line", phoneCard.btn);
   await ctx.close();
 }
 
@@ -110,12 +120,29 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   await page.mouse.move(zoomBox.x - 40, zoomBox.y + 10);
   await page.waitForTimeout(300);
   check("moving away returns it to full view", (await pane.locator("[data-on='false']").count()) === 1);
+  const fit = await pane.evaluate((d) => { const r = d.firstElementChild.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; });
+  check("the card fits in one screen", fit);
+  await pane.getByRole("button", { name: /Out of the case/ }).click();
+  await page.waitForTimeout(300);
+  const turner = pane.locator("[data-turn]");
+  const tb = await turner.boundingBox();
+  const ryBefore = await turner.evaluate((e) => e.firstElementChild.style.getPropertyValue("--ry"));
+  await page.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(tb.x + tb.width / 2 + 90, tb.y + tb.height / 2, { steps: 6 });
+  await page.mouse.up();
+  const after = await turner.evaluate((e) => parseFloat(e.firstElementChild.style.getPropertyValue("--ry")));
+  check("out of the case, the jewel turns in 3D when dragged", after > 20, `${ryBefore} -> ${after}`);
+  const cut = await turner.evaluate((e) => Promise.all([...e.querySelectorAll("img")].map((i) => i.decode().then(() => i.naturalWidth > 0, () => false))));
+  check("the out-of-case picture loads", cut.every(Boolean));
+  await pane.getByRole("button", { name: "In the case" }).click();
+  await page.waitForTimeout(300);
   check("full screen view is offered", await pane.getByRole("button", { name: "Full screen" }).isVisible());
   check("no AI wording in the caption", !(await pane.innerText()).includes("AI design"));
   check("choosing a piece floats it forward", await pane.getByRole("heading", { name: "Neelam Rajkumari" }).isVisible());
   check("the room recedes behind the pane", (await page.locator("[data-focus='true']").count()) === 1);
   check("pane says one of one", await pane.getByText("One of one, made once and never repeated.").isVisible());
-  check("pane shows stones, metal and bench hours", (await pane.locator("dt").allInnerTexts()).join("|") === "Stones|Metal|At the bench|Made yours");
+  check("pane shows stones, metal and bench hours", (await pane.locator("dt:visible").allInnerTexts()).join("|") === "Stones|Metal|At the bench|Made yours");
   check("price is on request", await pane.getByText("Price on request").isVisible());
   check("picture is labelled honestly", await pane.getByText(/Atelier sketch|Design concept/).isVisible());
   const described = await pane.evaluate((d) => {

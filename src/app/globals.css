@@ -1,11 +1,11 @@
 /* Caratva: a private atelier seen through glass. Deep night, warm light, champagne gold. */
 :root {
-  --night: #4a1753;
-  --night-2: #6a2774;
+  --night: #1e0825;
+  --night-2: #2e0d38;
   --oxblood: #2b0d16;
-  --ivory: #f3ece0;
-  --mist: #b9b0a3;
-  --dim: #8a8276;
+  --ivory: #fbf6ee;
+  --mist: #ddd3df;
+  --dim: #b7a9bc;
   --gold: #d6b97f;
   --gold-deep: #a98a4f;
   --gold-light: #efdcb2;
@@ -21,8 +21,8 @@
   --depth-2: 0 30px 80px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.35);
   --radius: 30px;
 
-  --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
-  --sans: "Instrument Sans", system-ui, sans-serif;
+  --display: "Playfair Display", "Iowan Old Style", Georgia, serif;
+  --sans: "Manrope", system-ui, sans-serif;
   --deva: "Tiro Devanagari Hindi", serif;
 
   --step--1: 0.875rem;
@@ -54,24 +54,15 @@ body {
   font-size: var(--step-0);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  /* A room lit from one side, so the glass has something to catch */
-  /* Orchid velvet (#C660CE): the colour itself where the light lies on the pile,
-     deeper shades of it in the long folds, as if the page were draped in cloth */
-  background:
-    radial-gradient(42% 36% at 70% 26%, rgba(198, 96, 206, 0.55), transparent 70%),
-    radial-gradient(60% 50% at 14% 6%, rgba(214, 185, 127, 0.08), transparent 60%),
-    linear-gradient(112deg, transparent 0%, rgba(20, 0, 30, 0.32) 18%, transparent 30%, rgba(198, 96, 206, 0.16) 42%, transparent 52%, rgba(20, 0, 30, 0.34) 68%, transparent 80%, rgba(198, 96, 206, 0.12) 90%, transparent 100%),
-    radial-gradient(80% 70% at 50% 120%, rgba(18, 2, 24, 0.9), transparent 70%),
-    linear-gradient(165deg, #8a3a96 0%, #6a2774 34%, #4a1753 66%, #2b0b33 100%);
-  background-attachment: fixed;
+  background: var(--night);
   min-height: 100vh;
 }
 
 h1, h2, h3 {
   font-family: var(--display);
   font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.01em;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
   margin: 0;
   text-wrap: balance;
 }
@@ -132,7 +123,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border: 1px solid transparent;
   background: linear-gradient(180deg, #ecd6a6, #c9a86a);
   color: #1a140a;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   box-shadow: 0 10px 30px rgba(214, 185, 127, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.6);
@@ -197,3 +188,25 @@ body::before {
 /* Content sits above the sparkle layer */
 main,
 footer { position: relative; z-index: 1; }
+
+/* Deep aubergine velvet: the room is darker so the gold and the words stand out.
+   A fixed layer (not background-attachment: fixed, which iPhone Safari ignores). */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 34% at 70% 26%, rgba(198, 96, 206, 0.26), transparent 70%),
+    radial-gradient(60% 50% at 14% 6%, rgba(214, 185, 127, 0.06), transparent 60%),
+    linear-gradient(112deg, transparent 0%, rgba(0, 0, 0, 0.28) 18%, transparent 30%, rgba(198, 96, 206, 0.07) 42%, transparent 52%, rgba(0, 0, 0, 0.3) 68%, transparent 80%, rgba(198, 96, 206, 0.05) 90%, transparent 100%),
+    radial-gradient(80% 70% at 50% 120%, rgba(6, 0, 10, 0.9), transparent 70%),
+    linear-gradient(165deg, #3a1145 0%, #2a0c33 34%, #1e0825 66%, #12040f 100%);
+}
+
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+a, button { -webkit-tap-highlight-color: transparent; }
+
+/* While a card is open the page behind it stays still (iPhone Safari otherwise scrolls it) */
+html:has(dialog[open]) { overflow: hidden; }

@@ -1,4 +1,4 @@
-.wrap { display: grid; gap: 0.6rem; }
+.wrap { display: flex; flex-direction: column; gap: 0.6rem; height: 100%; min-height: 0; }
 
 .box {
   position: relative;
@@ -7,11 +7,14 @@
   cursor: zoom-in;
   touch-action: pan-y;
   background: #0d0412;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .box[data-on="true"] { cursor: zoom-out; touch-action: none; }
 
 .inner {
+  height: 100%;
   transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   will-change: transform;
 }
@@ -51,3 +54,14 @@
 }
 
 .full:hover { border-color: var(--glass-lit); }
+
+.inner :global(img) { width: 100%; height: 100%; object-fit: contain; }
+
+/* Full window, for phones without full screen */
+.wrap[data-big="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  background: radial-gradient(60% 60% at 50% 45%, #2a0d38, #07020b);
+}

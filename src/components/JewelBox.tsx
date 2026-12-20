@@ -5,6 +5,7 @@ import { pieces, type Piece } from "@/lib/pieces";
 import { Sketch } from "./Sketch";
 import { Zoom } from "./Zoom";
 import styles from "./JewelBox.module.css";
+import { Turn3D } from "./Turn3D";
 
 /** Picture of a piece: its photograph when one exists, otherwise the atelier sketch. */
 function PieceImage({ piece, draw, uid, label, well }: { piece: Piece; draw?: boolean; uid: string; label?: string; well?: boolean }) {
@@ -27,6 +28,7 @@ export function JewelBox() {
   const stage = useRef<HTMLDivElement>(null);
   const casket = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [view, setView] = useState<"case" | "out">("case");
   const [phase, setPhase] = useState<Phase>("turning");
   const phaseRef = useRef<Phase>("turning");
   const openedOnce = useRef(false);
@@ -268,14 +270,43 @@ export function JewelBox() {
       </div>
 
       <dialog ref={dialog} className={styles.pane} aria-labelledby="piece-name" onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
-        {piece && (
+        {piece && (() => {
+          const specs = (
+            <dl className={styles.specs}>
+                  <div>
+                    <dt>Stones</dt>
+                    <dd>{piece.stones.map((s) => <span key={s}>{s}</span>)}</dd>
+                  </div>
+                  <div>
+                    <dt>Metal</dt>
+                    <dd>{piece.metal}</dd>
+                  </div>
+                  <div>
+                    <dt>At the bench</dt>
+                    <dd className="num">About {piece.hours.toLocaleString("en-IN")} hours, {piece.weeks}</dd>
+                  </div>
+                  <div>
+                    <dt>Made yours</dt>
+                    <dd>{piece.yours}</dd>
+                  </div>
+                </dl>
+          );
+          return (
           <div className={`glass ${styles.paneInner}`} key={piece.id}>
             <button type="button" className={styles.close} onClick={() => dialog.current?.close()} aria-label="Close">
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.5" /></svg>
             </button>
             <div className={styles.paneArt}>
-              <div data-pop>
-                {piece.photo ? (
+              {piece.photo && (
+                <div className={styles.views} role="group" aria-label="How to look at it">
+                  <button type="button" aria-pressed={view === "case"} onClick={() => setView("case")}>In the case</button>
+                  <button type="button" aria-pressed={view === "out"} onClick={() => setView("out")}><span className={styles.wideOnly}>Out of the case, in 3D</span><span className={styles.phoneOnly}>Out of the case</span></button>
+                </div>
+              )}
+              <div data-pop className={styles.viewer}>
+                {piece.photo && view === "out" ? (
+                  <Turn3D src={piece.photo.replace(".webp", "-cut.webp")} label={piece.name} />
+                ) : piece.photo ? (
                   <Zoom label={piece.name}>
                     <PieceImage piece={piece} draw uid={`p-${piece.id}`} label={`${piece.name}, ${piece.kind.toLowerCase()}: ${piece.line}`} />
                   </Zoom>
@@ -283,6 +314,7 @@ export function JewelBox() {
                   <PieceImage piece={piece} draw uid={`p-${piece.id}`} label={`${piece.name}, ${piece.kind.toLowerCase()}: ${piece.line}`} />
                 )}
               </div>
+              {view === "out" && <p className={styles.turnHint}><span className={styles.hintMouse}>Drag to turn it in the light</span><span className={styles.hintTouch}>Swipe to turn it in the light</span></p>}
               <p className={styles.note}>{piece.photo ? "Design concept. Your piece is made to order." : "Atelier sketch. Your piece is drawn again, for you, at the first sitting."}</p>
             </div>
             <div className={styles.paneText}>
@@ -290,25 +322,16 @@ export function JewelBox() {
               <h2 id="piece-name">{piece.name}</h2>
               <p className={styles.edition}>{piece.kind}. One of one, made once and never repeated.</p>
               <p className={styles.line}>{piece.line}</p>
-              <p className={styles.story}>{piece.story}</p>
-              <dl className={styles.specs}>
-                <div>
-                  <dt>Stones</dt>
-                  <dd>{piece.stones.map((s) => <span key={s}>{s}</span>)}</dd>
-                </div>
-                <div>
-                  <dt>Metal</dt>
-                  <dd>{piece.metal}</dd>
-                </div>
-                <div>
-                  <dt>At the bench</dt>
-                  <dd className="num">About {piece.hours.toLocaleString("en-IN")} hours, {piece.weeks}</dd>
-                </div>
-                <div>
-                  <dt>Made yours</dt>
-                  <dd>{piece.yours}</dd>
-                </div>
-              </dl>
+              <details className={styles.story}>
+                <summary>
+                  <span className={styles.wideOnly}>The story of this piece</span>
+                  <span className={styles.phoneOnly}>The story, stones and making</span>
+                </summary>
+                <p>{piece.story}</p>
+                <div className={styles.specsPhone}>{specs}</div>
+              </details>
+              <div className={styles.specsWide}>{specs}</div>
+              <div className={styles.buy}>
               <p className={styles.price}>Price on request</p>
               <div className={styles.actions}>
                 <a
@@ -322,7 +345,8 @@ export function JewelBox() {
                     dialog.current?.close();
                   }}
                 >
-                  Commission this piece
+                  <span className={styles.wideOnly}>Commission this piece</span>
+                  <span className={styles.phoneOnly}>Commission it</span>
                 </a>
                 <div className={styles.stepper}>
                   <button type="button" className="button glassy" onClick={() => step(-1)} aria-label="Previous piece">‹</button>
@@ -330,9 +354,11 @@ export function JewelBox() {
                   <button type="button" className="button glassy" onClick={() => step(1)} aria-label="Next piece">›</button>
                 </div>
               </div>
+              </div>
             </div>
           </div>
-        )}
+          );
+        })()}
       </dialog>
     </>
   );
