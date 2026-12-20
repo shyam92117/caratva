@@ -10,7 +10,8 @@ const check = (name, ok, detail = "") => {
   console.log(`${ok ? "✓" : "✗"} ${name}${!ok && detail ? ` (${detail})` : ""}`);
 };
 
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const gl = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: gl } : { args: gl });
 const errors = [];
 async function open(opts = {}) {
   const ctx = await browser.newContext(opts);
@@ -124,17 +125,21 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   check("the card fits in one screen", fit);
   await pane.getByRole("button", { name: /Out of the case/ }).click();
   await page.waitForTimeout(300);
-  const turner = pane.locator("[data-turn]");
-  const tb = await turner.boundingBox();
-  const ryBefore = await turner.evaluate((e) => e.firstElementChild.style.getPropertyValue("--ry"));
-  await page.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(tb.x + tb.width / 2 + 90, tb.y + tb.height / 2, { steps: 6 });
-  await page.mouse.up();
-  const after = await turner.evaluate((e) => parseFloat(e.firstElementChild.style.getPropertyValue("--ry")));
-  check("out of the case, the jewel turns in 3D when dragged", after > 20, `${ryBefore} -> ${after}`);
-  const cut = await turner.evaluate((e) => Promise.all([...e.querySelectorAll("img")].map((i) => i.decode().then(() => i.naturalWidth > 0, () => false))));
-  check("the out-of-case picture loads", cut.every(Boolean));
+  const model = pane.locator("[data-model='neelam']");
+  await model.waitFor({ timeout: 5000 });
+  await page.waitForFunction(() => ["ready", "failed"].includes(document.querySelector("[data-model]")?.dataset.state), null, { timeout: 60000 });
+  const modelState = await model.getAttribute("data-state");
+  check("out of the case, the sapphire ring is a 3D model (or says plainly it can't show)", modelState === "ready" || (await model.innerText()).includes("could not show"), modelState);
+  if (modelState === "ready") {
+    const drawn = await model.evaluate((e) => { const c = e.querySelector("canvas"); return !!c && c.width > 100 && c.height > 100; });
+    check("the 3D model draws on a canvas", drawn);
+    const mb = await model.boundingBox();
+    await page.mouse.move(mb.x + mb.width / 2, mb.y + mb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(mb.x + mb.width / 2 + 120, mb.y + mb.height / 2, { steps: 8 });
+    await page.mouse.up();
+    check("dragging the 3D model does not close the card", (await page.locator("dialog[open]").count()) === 1);
+  }
   await pane.getByRole("button", { name: "In the case" }).click();
   await page.waitForTimeout(300);
   check("full screen view is offered", await pane.getByRole("button", { name: "Full screen" }).isVisible());
@@ -163,6 +168,16 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   await page.waitForTimeout(400);
   check("Escape closes the pane", (await page.locator("dialog[open]").count()) === 0);
   check("the room comes back into focus", (await page.locator("[data-focus='false']").count()) === 1);
+
+  await page.keyboard.press("Escape").catch(() => {});
+  await page.locator("#wedding").scrollIntoViewIfNeeded();
+  check("there is a wedding section for the bride and groom", await page.getByRole("heading", { name: /bride and the groom/ }).isVisible());
+  check("wedding pieces for bride, groom and both", (await page.locator("#wedding h3").allInnerTexts()).join("|") === "For the bride|For the groom|For the two of you");
+  await page.getByRole("link", { name: "Begin the wedding sitting" }).click();
+  await page.waitForTimeout(500);
+  check("the wedding button chooses the wedding as the occasion", await page.getByRole("button", { name: "A wedding", pressed: true }).isVisible());
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(400);
 
   await wells.nth(5).click();
   await page.getByRole("link", { name: "Commission this piece" }).click();

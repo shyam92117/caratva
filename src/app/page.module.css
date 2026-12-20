@@ -95,3 +95,19 @@
   .hero { min-height: 0; }
   .craft, .atelier { grid-template-columns: 1fr; }
 }
+
+/* ---------- For the bride and the groom ---------- */
+.weddingDeva { color: var(--gold); font-size: 1.25rem; margin-bottom: 0.4rem; }
+.wedding { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; margin-top: 3rem; }
+.weddingCard { padding: clamp(1.4rem, 3vw, 2.4rem); display: flex; flex-direction: column; }
+.weddingCard h3 { font-size: var(--step-2); font-style: italic; margin-bottom: 0.6rem; }
+.weddingText { color: var(--mist); }
+.weddingList { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.5rem; border-top: 1px solid var(--glass-line); padding-top: 1rem; }
+.weddingList li { display: flex; gap: 0.7rem; align-items: baseline; }
+.weddingList li::before { content: ""; flex: none; width: 6px; height: 6px; border: 1px solid var(--gold); transform: rotate(45deg); }
+.weddingFoot { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1.2rem 2rem; align-items: center; justify-content: space-between; }
+.weddingFoot p { margin: 0; color: var(--mist); max-width: 36rem; }
+@media (max-width: 860px) {
+  .wedding { grid-template-columns: 1fr; }
+  .weddingFoot .button { width: 100%; }
+}

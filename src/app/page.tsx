@@ -1,5 +1,6 @@
 import { JewelBox } from "@/components/JewelBox";
 import { Commission } from "@/components/Commission";
+import { WeddingCta } from "@/components/WeddingCta";
 import styles from "./page.module.css";
 
 const craft = [
@@ -17,6 +18,27 @@ const craft = [
     verb: "We create",
     deva: "सृजन",
     text: "Drawn for you, modelled in wax, then raised by hand by master karigars at our bench in Mumbai, with every hour recorded. The finished piece leaves the atelier once, and only to you.",
+  },
+];
+
+const wedding = [
+  {
+    who: "For the bride",
+    deva: "वधू",
+    text: "The set she will be photographed in for the rest of her life, made as one family of pieces.",
+    pieces: ["Rani haar and choker", "Chandbalis or jhumkas", "Maang tikka and matha patti", "Nath", "Bangles and kadas", "Haathphool"],
+  },
+  {
+    who: "For the groom",
+    deva: "वर",
+    text: "The pieces that finish the sherwani, quieter than hers and just as personal.",
+    pieces: ["Kalgi for the safa", "Sherwani buttons", "A signet with the family crest", "A kada", "A brooch for the stole"],
+  },
+  {
+    who: "For the two of you",
+    deva: "सात जन्म",
+    text: "What you exchange, and what you wear every day after. Made to be worn for a lifetime.",
+    pieces: ["Two bands from one bar of gold", "Mangalsutra", "A pair of stones chosen together", "The wedding date engraved inside"],
   },
 ];
 
@@ -54,6 +76,28 @@ export default function Home() {
               <p>{c.text}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="section wrap" aria-labelledby="wedding-title" id="wedding">
+        <p className={`deva ${styles.weddingDeva}`} lang="hi">विवाह</p>
+        <h2 id="wedding-title" className="title">For the bride and the groom, crafted for a lifetime</h2>
+        <p className="lede">A wedding is the day a family remembers in gold. We make the bride&rsquo;s set, the groom&rsquo;s pieces and the rings that join them as one story, drawn together from the first sitting, so every piece belongs with the others.</p>
+        <div className={styles.wedding}>
+          {wedding.map((w) => (
+            <article key={w.who} className={`glass ${styles.weddingCard}`}>
+              <p className={`deva ${styles.craftDeva}`} lang="hi">{w.deva}</p>
+              <h3>{w.who}</h3>
+              <p className={styles.weddingText}>{w.text}</p>
+              <ul className={styles.weddingList}>
+                {w.pieces.map((p) => <li key={p}>{p}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <div className={styles.weddingFoot}>
+          <p>Most pieces take ten to twelve weeks at the bench, so begin four to six months before the wedding. A full bridal set takes longer.</p>
+          <WeddingCta />
         </div>
       </section>
 

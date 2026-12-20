@@ -6,6 +6,7 @@ import styles from "./SiteHeader.module.css";
 const rooms = [
   { href: "#box", long: "The box", short: "Box" },
   { href: "#craft", long: "Find, mine, create", short: "Craft" },
+  { href: "#wedding", long: "The wedding", short: "Wedding" },
   { href: "#atelier", long: "The atelier", short: "Atelier" },
   { href: "#commission", long: "Commission", short: "Commission" },
 ];

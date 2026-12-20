@@ -32,6 +32,15 @@ export function Commission() {
     return () => window.removeEventListener("caratva:piece", on);
   }, []);
 
+  useEffect(() => {
+    const on = (e: Event) => {
+      const o = (e as CustomEvent<string>).detail;
+      if (occasions.includes(o)) setOccasion(o);
+    };
+    window.addEventListener("caratva:occasion", on);
+    return () => window.removeEventListener("caratva:occasion", on);
+  }, []);
+
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
